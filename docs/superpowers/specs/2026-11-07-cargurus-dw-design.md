@@ -267,4 +267,4 @@ All aggregates report `n_listings`, `n_dealers` (distinct) and `top_dealer_share
 | MySQL/SQLite dialect drift breaks gold SQL | Portable subset, gold SQL validated on both engines. |
 | NRP busy or idle stop kills a run | Smoke-test first. Runs sized to finish within an hour. Weights re-download to `/tmp` each session. |
 | Schedule slip | The LLM is cut at the Nov 21 gate, and week 4 is kept as buffer. |
-| Mac Python is 3.9 | Pin library versions that support 3.9, or install a newer Python via Homebrew. Decided in the plan. |
+| Bare `python3` on the Mac still resolves to micromamba 3.9 | Create the project venv explicitly with `/usr/local/bin/python3.15` (3.15.2). Prebuilt arm64 wheels for 3.15 were confirmed on 2026-11-07 for pandas, numpy, scipy, scikit-learn, matplotlib, pytest and mysql-connector-python. The resolver picked JupyterLab 3.5.x, so whether notebooks run in JupyterLab 3.5 or VS Code is decided in the plan. |
