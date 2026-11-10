@@ -83,7 +83,7 @@ def label_row(row: dict) -> dict:
 def _write(path: Path, header: list[str], rows) -> int:
     count = 0
     with path.open("w", encoding="utf-8", newline="") as handle:
-        writer = csv.writer(handle)
+        writer = csv.writer(handle, lineterminator="\n")   # LF, like Git's normalized copy and pandas output
         writer.writerow(header)
         for row in rows:
             writer.writerow([_cell(v) for v in row])

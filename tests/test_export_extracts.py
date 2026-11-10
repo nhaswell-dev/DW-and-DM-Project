@@ -125,3 +125,10 @@ def test_cli_runs_against_test_database(test_conn, model_view, tmp_path):
     assert {p.stem for p in tmp_path.glob("*.csv")} == expected
     manifest = dict((e, int(n)) for e, n, _ in read_csv(tmp_path / "extracts_manifest.csv")[1])
     assert manifest["listings"] == 4 and manifest["model_metrics"] == 15
+
+
+@pytest.mark.integration
+def test_csv_uses_lf_line_endings(test_conn, model_view, tmp_path):
+    write_manifest(export_warehouse(test_conn, tmp_path), tmp_path)
+    for path in tmp_path.glob("*.csv"):
+        assert b"\r\n" not in path.read_bytes(), path.name   # Git normalizes to LF (.gitattributes text=auto)
