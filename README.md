@@ -1,2 +1,133 @@
-# DW-and-DM-Project
+# Used Vehicle Inventory Aging & Market Positioning
 
+A data warehousing and data mining approach to used vehicle inventory aging, built for KSU CS 7050 by
+Nicholas Haswell.
+
+The project loads 71 daily CarGurus listing files (66,103 listings first seen from 2026-08-11 to
+2026-10-20) into a MySQL star schema, using a reproducible, reconciled Python ETL. It exposes
+OLAP views (roll-up, drill-down, slice, dice and dealer concentration) and prepares the data for
+classifiers that predict whether a listing stays on the market more than 30 days
+(`high_inventory_age`, 8.6% of listings).
+
+## Prerequisites
+
+- **macOS on Apple silicon**, with native Homebrew at `/opt/homebrew`.
+- **MySQL 8 or newer.** This project runs on Oracle MySQL Community 26.7 (installed at
+  `/usr/local/mysql`). Any MySQL 8+ server works.
+- **Python 3.15**, with a virtual environment:
+
+  ```bash
+  python3.15 -m venv .venv
+  .venv/bin/pip install -r requirements.txt
+  ```
+
+- **A MySQL user for the project.** Log in as root (`/usr/local/mysql/bin/mysql -u root -p`) and run:
+
+  ```sql
+  CREATE USER 'cargurus'@'localhost' IDENTIFIED BY '<password>';
+  CREATE USER 'cargurus'@'127.0.0.1' IDENTIFIED BY '<password>';
+  GRANT ALL PRIVILEGES ON cargurus_dw.* TO 'cargurus'@'localhost', 'cargurus'@'127.0.0.1';
+  GRANT ALL PRIVILEGES ON cargurus_dw_test.* TO 'cargurus'@'localhost', 'cargurus'@'127.0.0.1';
+  ```
+
+- **A `.env` file** (git-ignored). Copy `.env.example` to `.env` and set `MYSQL_PASSWORD` to that
+  password.
+- **The raw exports** in `CS_DW_DataWarehousing/carguruscom-dataset-main*/` (git-ignored).
+
+## Reproduce end to end
+
+1. **Materialize** one canonical CSV per date into `data/raw/`, with a `MANIFEST.csv`. The exports
+   overlap and are iCloud placeholders. This step retries downloads, checks that overlapping copies
+   are byte-identical, and writes nothing if any file fails.
+
+   ```bash
+   .venv/bin/python -m etl.materialize --source CS_DW_DataWarehousing --dest data/raw
+   ```
+
+   Expected output: `71 dates, 66103 rows`. If a file times out, right-click its folder in Finder,
+   choose **Download Now**, then re-run.
+
+2. **Rebuild and reconcile the warehouse.** This drops and recreates `cargurus_dw`, applies
+   `sql/01_schema.sql` and `sql/02_views_olap.sql`, loads every manifest file (one transaction per
+   file), then writes `docs/reconciliation_report.md`.
+
+   ```bash
+   .venv/bin/python -m etl.reconcile --rebuild --raw data/raw --report docs/reconciliation_report.md
+   ```
+
+   It exits non-zero if any blocking check fails. The blocking checks are: all files loaded,
+   per-file row counts, the fact total, unique listing IDs, and no orphan foreign keys.
+
+3. **Run the tests.** Tests that need MySQL use a throwaway `cargurus_dw_test` database. Tests that
+   need the real files skip until step 1 has run.
+
+   ```bash
+   .venv/bin/python -m pytest -v
+   ```
+
+To load new files without a rebuild, use `python -m etl.batch --raw data/raw`. It skips files that
+are already loaded, and refuses a different file for a date that's already loaded.
+
+## Warehouse
+
+- **Grain:** `fact_listing` has one row per listing, taken from the first daily file it appears in
+  (a first-seen cohort).
+- **Dimensions:** `dim_date`, `dim_vehicle` (one row per vehicle configuration), `dim_dealer` and
+  `dim_location` (with the US Census region). `etl_source_file` records where each file came from.
+- **Target:** `high_inventory_age` is 1 when `days_on_market > 30`, 0 otherwise, and NULL when
+  days on market is unknown. `days_on_market` and `days_at_dealer` define or leak the target, so
+  they are never model features.
+- **Masked fields:** `[PREMIUM]` fields (price, expected price, deal score, VIN) are never stored
+  as 0. They are either left out or loaded as NULL.
+- **Views:**
+  - `v_listing_flat`: one wide row per listing.
+  - `v_aging_rollup_geo`: country → region → state roll-up.
+  - `v_aging_drill_vehicle`: make → model → trim drill-down.
+  - `v_aging_by_segment`, `v_slice_electric_by_state`, `v_slice_cpo_by_make`,
+    `v_dice_body_mileage_region` and `v_aging_by_price_position`: segment views, each with
+    `top_dealer_share` for dealer concentration.
+  - `v_slow_dealers`: dealers with 20 or more listings.
+  - `v_cohort_drift`: one row per first-seen date.
+
+## Folder map
+
+```
+DW-and-DM-Project/
+├── README.md               # this file
+├── requirements.txt        # pinned Python dependencies
+├── CS_DW_DataWarehousing/  # proposal and Phase 1/2 artifacts; raw exports (git-ignored)
+├── data/raw/               # materialized canonical CSVs + MANIFEST.csv (git-ignored)
+├── sql/
+│   ├── 01_schema.sql       # star schema (supersedes the Phase 2 draft)
+│   └── 02_views_olap.sql   # OLAP, dealer-concentration and cohort views
+├── etl/
+│   ├── db.py               # .env loading, connections, SQL file runner
+│   ├── parsing.py          # value parsing rules and the target rule
+│   ├── regions.py          # US Census four-region map
+│   ├── materialize.py      # canonical file per date, iCloud-safe, with manifest
+│   ├── loader.py           # transactional single-file loader
+│   ├── batch.py            # manifest-driven, idempotent batch load
+│   └── reconcile.py        # rebuild + post-load verification report
+├── tests/                  # pytest: parsing, schema, materialize, loader, batch, reconcile, views
+└── docs/                   # design spec, plans, reconciliation report
+```
+
+Later plans will add `sql/03_view_model.sql`, `notebooks/` (EDA and models), `dashboard/`
+(Tableau extracts) and `llm/` (text-to-SQL evaluation on NRP).
+
+## Data source and attribution
+
+The data is the free research sample of the **CarGurus.com US Vehicle Listings Dataset** by
+Rebrowser. It's free for research and non-commercial use with attribution. See the
+[license terms](https://rebrowser.net/free-datasets-for-research#license). Rebrowser is not
+affiliated with CarGurus.
+
+```bibtex
+@misc{rebrowser_carguruscom,
+  author       = {Rebrowser},
+  title        = {CarGurus.com US Vehicle Listings Dataset},
+  year         = {2026},
+  howpublished = {\url{https://rebrowser.net/products/datasets/carguruscom}},
+  note         = {Accessed: 2026-11-07}
+}
+```
