@@ -26,6 +26,23 @@ def test_conn():
 
 
 @pytest.fixture
+def two_file_raw(tmp_path):
+    """A materialized raw dir (2026-01-01.csv and 2026-01-02.csv, 2 rows each, plus MANIFEST.csv)."""
+    from etl.materialize import materialize
+    from tests.helpers import write_csv
+
+    data = tmp_path / "src" / "carguruscom-dataset-main" / "car-listings" / "data"
+    for day, ids in (("2026-01-01", ("A1", "A2")), ("2026-01-02", ("B1", "B2"))):
+        write_csv(data / f"{day}.csv", [
+            {"listingId": i, "daysOnMarket": dom, "_firstSeenAt": f"{day} 10:00:00.000",
+             "_lastSeenAt": f"{day} 20:00:00.000", "sellerId": "100", "sellerState": "OH", "make": "Ford"}
+            for i, dom in zip(ids, ("3", "45"))])
+    raw = tmp_path / "raw"
+    materialize(tmp_path / "src", raw, base_delay_s=0)
+    return raw
+
+
+@pytest.fixture
 def real_raw_dir():
     """The materialized canonical CSVs; skips until etl.materialize has been run."""
     raw = REPO_ROOT / "data" / "raw"
