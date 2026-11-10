@@ -1,9 +1,12 @@
 import csv
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
-from etl.export_extracts import LISTING_COLUMNS, VIEW_EXTRACTS, export_warehouse, label_row, write_manifest
+from etl.db import REPO_ROOT
+from etl.export_extracts import (LISTING_COLUMNS, VIEW_EXTRACTS, confusion_long, drivers_top, export_results,
+                                 export_warehouse, label_row, write_manifest)
 
 MASKED = ("seller_name", "latitude", "longitude", "street", "phone", "website", "vin")
 
@@ -77,3 +80,37 @@ def test_manifest_row_counts_match_files(test_conn, model_view, tmp_path):
     assert header == ["extract", "rows", "exported_at"]
     for extract, n, _ in rows:
         assert int(n) == len(read_csv(tmp_path / f"{extract}.csv")[1])
+
+
+def test_confusion_long():
+    wide = pd.DataFrame([{"model": "random_forest", "split": "dealer", "tn": 90, "fp": 10, "fn": 4, "tp": 6}])
+    long = confusion_long(wide).set_index(["actual", "predicted"])
+    assert len(long) == 4 and long.loc[("Aged", "Aged"), "count"] == 6
+    assert long.loc[("Aged", "Aged"), "share_of_actual"] == 0.6
+    assert long.loc[("Not aged", "Aged"), "share_of_actual"] == 0.1
+    assert set(long.model_label) == {"Random forest"} and set(long.split_label) == {"Unseen dealers"}
+    assert list(confusion_long(wide).columns) == ["model", "model_label", "split", "split_label", "actual",
+                                                  "predicted", "count", "share_of_actual"]
+
+
+def test_drivers_top_ranks_each_group():
+    perm = pd.DataFrame({"model": "random_forest", "split": "random", "method": "permutation",
+                         "feature": [f"f{i}" for i in range(20)], "value": [i / 100 for i in range(20)], "std": 0.0})
+    top = drivers_top(perm, top_n=15)
+    assert len(top) == 15 and top.iloc[0]["feature"] == "f19" and top.iloc[0]["rank"] == 1
+    assert top["rank"].tolist() == list(range(1, 16)) and set(top.model_label) == {"Random forest"}
+
+
+def test_odds_ratios_ranked_by_distance_from_one():
+    ors = pd.DataFrame({"model": "logistic_regression", "split": "dealer", "method": "odds_ratio",
+                        "feature": ["a", "b", "c"], "value": [1.5, 0.2, 1.05], "std": float("nan")})
+    assert drivers_top(ors, top_n=2)["feature"].tolist() == ["b", "a"]
+
+
+def test_export_results_writes_three_files(tmp_path):
+    counts = export_results(REPO_ROOT / "results", tmp_path)
+    assert counts == {"model_metrics": 15, "confusion_long": 60,
+                      "drivers_top": len(pd.read_csv(tmp_path / "drivers_top.csv"))}
+    metrics = pd.read_csv(tmp_path / "model_metrics.csv")
+    assert {"model_label", "split_label", "pr_auc"} <= set(metrics.columns)
+    assert metrics.loc[(metrics.model == "random_forest") & (metrics.split == "random"), "pr_auc"].round(3).item() == 0.423

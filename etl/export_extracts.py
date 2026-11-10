@@ -15,6 +15,9 @@ from contextlib import closing
 from datetime import date, datetime
 from pathlib import Path
 
+import numpy as np
+import pandas as pd
+
 from etl.db import REPO_ROOT
 
 EXTRACT_DIR = REPO_ROOT / "dashboard" / "extracts"
@@ -112,3 +115,54 @@ def write_manifest(counts: dict[str, int], out_dir: Path) -> Path:
     path = out_dir / "extracts_manifest.csv"
     _write(path, ["extract", "rows", "exported_at"], ([stem, n, stamp] for stem, n in counts.items()))
     return path
+
+
+# ---- model results (results/*.csv from the Plan 2 notebooks) ----------------------------------------------
+
+MODEL_LABELS = {"majority": "Majority baseline", "price_only_lr": "Price-only logistic",
+                "logistic_regression": "Logistic regression", "random_forest": "Random forest",
+                "random_forest_no_price": "Random forest (no price)"}
+SPLIT_LABELS = {"random": "Random 80/20", "dealer": "Unseen dealers", "date": "Later dates (Oct 7–20)"}
+_CONFUSION_CELLS = [("Not aged", "Not aged", "tn"), ("Not aged", "Aged", "fp"),
+                    ("Aged", "Not aged", "fn"), ("Aged", "Aged", "tp")]
+
+
+def _labelled(frame):
+    return frame.assign(model_label=frame["model"].map(MODEL_LABELS), split_label=frame["split"].map(SPLIT_LABELS))
+
+
+def confusion_long(confusion):
+    """Wide tn/fp/fn/tp rows -> 4 rows per (model, split): actual, predicted, count, share of the actual class."""
+    rows = []
+    for r in confusion.itertuples(index=False):
+        totals = {"Not aged": r.tn + r.fp, "Aged": r.fn + r.tp}
+        for actual, predicted, cell in _CONFUSION_CELLS:
+            count = int(getattr(r, cell))
+            rows.append({"model": r.model, "split": r.split, "actual": actual, "predicted": predicted,
+                         "count": count, "share_of_actual": count / totals[actual] if totals[actual] else None})
+    return _labelled(pd.DataFrame(rows))[["model", "model_label", "split", "split_label", "actual", "predicted",
+                                          "count", "share_of_actual"]]
+
+
+def drivers_top(drivers, top_n: int = 15):
+    """Top drivers per (model, split, method): permutation by value, odds ratios by distance from 1 (|log OR|)."""
+    groups = []
+    for _, group in drivers.groupby(["model", "split", "method"], sort=False):
+        strength = np.abs(np.log(group["value"])) if group["method"].iloc[0] == "odds_ratio" else group["value"]
+        top = group.assign(_s=strength).sort_values("_s", ascending=False).head(top_n).drop(columns="_s")
+        groups.append(top.assign(rank=range(1, len(top) + 1)))
+    return _labelled(pd.concat(groups, ignore_index=True))[
+        ["model", "model_label", "split", "split_label", "method", "rank", "feature", "value", "std"]]
+
+
+def export_results(results_dir: Path, out_dir: Path) -> dict[str, int]:
+    """Write model_metrics.csv (labelled), confusion_long.csv and drivers_top.csv; return row counts."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tables = {
+        "model_metrics": _labelled(pd.read_csv(results_dir / "model_metrics.csv")),
+        "confusion_long": confusion_long(pd.read_csv(results_dir / "confusion_matrices.csv")),
+        "drivers_top": drivers_top(pd.read_csv(results_dir / "drivers.csv")),
+    }
+    for stem, table in tables.items():
+        table.to_csv(out_dir / f"{stem}.csv", index=False)
+    return {stem: len(table) for stem, table in tables.items()}
