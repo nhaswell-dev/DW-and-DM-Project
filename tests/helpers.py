@@ -33,6 +33,20 @@ def write_csv(path: Path, rows: list[dict[str, str]]) -> Path:
     return path
 
 
+def write_manifest(directory: Path, rows: list) -> Path:
+    """Write MANIFEST.csv (MANIFEST_FIELDS columns) for a list of ManifestRow."""
+    from dataclasses import asdict
+
+    from etl.materialize import MANIFEST_FIELDS, MANIFEST_NAME
+
+    path = directory / MANIFEST_NAME
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        writer = csv.DictWriter(handle, fieldnames=MANIFEST_FIELDS)
+        writer.writeheader()
+        writer.writerows(asdict(row) for row in rows)
+    return path
+
+
 def q(conn, sql: str, params: tuple = ()) -> list[tuple]:
     """Execute sql and return every row."""
     with closing(conn.cursor()) as cursor:

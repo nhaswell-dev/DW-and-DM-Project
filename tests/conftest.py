@@ -25,9 +25,7 @@ def test_conn():
     conn.close()
 
 
-@pytest.fixture
-def two_file_raw(tmp_path):
-    """A materialized raw dir (2026-01-01.csv and 2026-01-02.csv, 2 rows each, plus MANIFEST.csv)."""
+def _build_two_file_raw(tmp_path, backwards_listing: str | None = None):
     from etl.materialize import materialize
     from tests.helpers import write_csv
 
@@ -35,11 +33,24 @@ def two_file_raw(tmp_path):
     for day, ids in (("2026-01-01", ("A1", "A2")), ("2026-01-02", ("B1", "B2"))):
         write_csv(data / f"{day}.csv", [
             {"listingId": i, "daysOnMarket": dom, "_firstSeenAt": f"{day} 10:00:00.000",
-             "_lastSeenAt": f"{day} 20:00:00.000", "sellerId": "100", "sellerState": "OH", "make": "Ford"}
+             "_lastSeenAt": f"{day} {'09' if i == backwards_listing else '20'}:00:00.000",
+             "sellerId": "100", "sellerState": "OH", "make": "Ford"}
             for i, dom in zip(ids, ("3", "45"))])
     raw = tmp_path / "raw"
     materialize(tmp_path / "src", raw, base_delay_s=0)
     return raw
+
+
+@pytest.fixture
+def two_file_raw(tmp_path):
+    """A materialized raw dir (2026-01-01.csv and 2026-01-02.csv, 2 rows each, plus MANIFEST.csv)."""
+    return _build_two_file_raw(tmp_path)
+
+
+@pytest.fixture
+def two_file_raw_with_backwards_row(tmp_path):
+    """two_file_raw, except listing B2's _lastSeenAt is one hour before its _firstSeenAt."""
+    return _build_two_file_raw(tmp_path, backwards_listing="B2")
 
 
 @pytest.fixture
