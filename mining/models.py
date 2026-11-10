@@ -16,7 +16,7 @@ from sklearn.base import clone
 from sklearn.compose import ColumnTransformer
 from sklearn.dummy import DummyClassifier
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.impute import SimpleImputer
+from sklearn.impute import MissingIndicator, SimpleImputer
 from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, cross_val_predict
@@ -57,12 +57,14 @@ def _candidate_features(name: str) -> tuple[list[str], list[str]]:
 def make_pipeline(name: str, numeric: list[str], categorical: list[str], n_trees: int = RF_TREES) -> Pipeline:
     """Preprocessing ("num" / "cat" parts) plus the classifier for one model name."""
     logistic = name in ("price_only_lr", "logistic_regression")
-    numeric_steps = [("impute", SimpleImputer(strategy="median", add_indicator=True))]
+    numeric_steps = [("impute", SimpleImputer(strategy="median"))]
     if logistic:
         numeric_steps.append(("scale", StandardScaler()))
     parts = []
     if numeric:
         parts.append(("num", Pipeline(numeric_steps), numeric))
+        # 0/1 missing flags stay unscaled, so their odds ratio reads "missing vs present"
+        parts.append(("miss", MissingIndicator(features="missing-only", error_on_new=False), numeric))
     if categorical:
         parts.append(("cat", Pipeline([("rare", RareCategoryGrouper()),
                                        ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False))]),
@@ -110,11 +112,35 @@ def fit_and_evaluate(df: pd.DataFrame, split: Split, name: str, grid: dict | Non
     return ModelResult(name, split.name, metrics, best_params, pipe, features)
 
 
-def odds_ratios(result: ModelResult) -> pd.DataFrame:
-    """Logistic coefficients as odds ratios (numerics per 1 SD), largest |coefficient| first."""
-    names = result.pipeline["prep"].get_feature_names_out()
-    coefficients = result.pipeline["clf"].coef_[0]
-    table = pd.DataFrame({"feature": names, "coefficient": coefficients, "odds_ratio": np.exp(coefficients)})
+def odds_ratios(result: ModelResult, df: pd.DataFrame, split: Split) -> pd.DataFrame:
+    """Logistic odds ratios with explicit units, largest |coefficient| first.
+
+    - numerics: per 1 SD of the training data
+    - missing flags: missing vs present
+    - categories: each level vs the most frequent training level of that feature. The encoder keeps every
+      level, so single-level coefficients are only pinned down by the penalty; differences between levels
+      are what the model identifies, and those are what this reports.
+    """
+    prep = result.pipeline["prep"]
+    coef = dict(zip(prep.get_feature_names_out(), result.pipeline["clf"].coef_[0]))
+    rows = []
+    for name, value in coef.items():
+        part, column = name.split("__", 1)
+        if part == "num":
+            rows.append((column, column, "", "per 1 SD", value))
+        elif part == "miss":
+            raw = column.removeprefix("missingindicator_")
+            rows.append((raw, f"{raw} missing", "", "missing vs present", value))
+    if "cat" in prep.named_transformers_:
+        rare, onehot = prep.named_transformers_["cat"]["rare"], prep.named_transformers_["cat"]["onehot"]
+        grouped = rare.transform(df.iloc[split.train_idx][list(onehot.feature_names_in_)])
+        for column, levels in zip(onehot.feature_names_in_, onehot.categories_):
+            reference = grouped[column].value_counts().idxmax()
+            base = coef[f"cat__{column}_{reference}"]
+            rows += [(column, f"{column}={level}", reference, f"vs {reference}", coef[f"cat__{column}_{level}"] - base)
+                     for level in levels if level != reference]
+    table = pd.DataFrame(rows, columns=["feature", "term", "reference", "unit", "coefficient"])
+    table["odds_ratio"] = np.exp(table["coefficient"])
     return table.reindex(table.coefficient.abs().sort_values(ascending=False).index).reset_index(drop=True)
 
 

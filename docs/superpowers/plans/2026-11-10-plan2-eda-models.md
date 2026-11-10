@@ -35,7 +35,7 @@
 - **Never features:** `days_on_market` (defines the target), `days_at_dealer` (≥ days on market in 87.5% of rows, so it leaks), `first_seen_at`, `last_seen_at` (days on market ≥ observed days in 100% of rows), and the identifiers `listing_id`, `seller_id`, `listing_key`, `vehicle_key`, `dealer_key`, `location_key`.
 - **Missing values:**
   - Categorical NULL becomes the category `"missing"`. The flags `is_franchise_dealer` and `has_vehicle_history_report` only ever hold 1 or blank; no "false" exists in 66,103 rows. Their categories are `"1"` / `"missing"`, described in prose as "flagged" / "not flagged".
-  - Numeric NULL becomes NaN, then median imputation plus a missing-indicator column. `price_differential` is NULL exactly when `deal_rating_key = 'NA'` (12,134 rows).
+  - Numeric NULL becomes NaN, then median imputation plus a missing-indicator column. `price_differential` is NULL only when `deal_rating_key = 'NA'` (12,134 of the 14,650 NA rows).
 - **Rare categories:** in every categorical feature, values with fewer than **50 training rows** become `"Other"`. The grouping is fitted on the training portion only, and unseen values become `"Other"`.
 - **Constant features** (one distinct value in the training data, e.g. `seller_type` is always `DEALER`) are dropped before fitting, and reported.
 - **Primary metric:** PR-AUC = `sklearn.metrics.average_precision_score`.

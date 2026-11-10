@@ -89,6 +89,25 @@ def test_drivers_find_the_signal(frame):
     s = make_split(frame, "random")
     rf = fit_and_evaluate(frame, s, "random_forest", grid=FAST, n_trees=30)
     assert set(permutation_drivers(rf, frame, s).feature.head(2)) == {"mileage", "make"}
-    ors = odds_ratios(fit_and_evaluate(frame, s, "logistic_regression")).set_index("feature")
-    assert ors.loc["num__mileage", "odds_ratio"] > 1
-    assert list(ors.columns) == ["coefficient", "odds_ratio"]
+    ors = odds_ratios(fit_and_evaluate(frame, s, "logistic_regression"), frame, s).set_index("term")
+    assert ors.loc["mileage", "odds_ratio"] > 1 and ors.loc["mileage", "unit"] == "per 1 SD"
+
+
+def test_odds_ratios_are_contrasts_against_the_most_frequent_level(frame):
+    s = make_split(frame, "random")
+    ors = odds_ratios(fit_and_evaluate(frame, s, "logistic_regression"), frame, s)
+    assert list(ors.columns) == ["feature", "term", "reference", "unit", "coefficient", "odds_ratio"]
+    make_rows = ors[ors.feature == "make"].set_index("term")
+    reference = frame.iloc[s.train_idx]["make"].value_counts().idxmax()
+    assert set(make_rows.reference) == {reference} and f"make={reference}" not in make_rows.index
+    assert make_rows.loc["make=B", "odds_ratio"] > 1 and make_rows.loc["make=B", "unit"] == f"vs {reference}"
+    miss = ors.set_index("term").loc["price_differential missing"]
+    assert miss["unit"] == "missing vs present"
+
+
+def test_missing_indicators_are_not_scaled(frame):
+    s = make_split(frame, "random")
+    r = fit_and_evaluate(frame, s, "logistic_regression")
+    prep = r.pipeline["prep"]
+    out = pd.DataFrame(prep.transform(frame.iloc[s.train_idx][r.features]), columns=prep.get_feature_names_out())
+    assert set(out["miss__missingindicator_price_differential"].unique()) <= {0.0, 1.0}
