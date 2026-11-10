@@ -1,0 +1,61 @@
+model,model_label,split,split_label,actual,predicted,count,share_of_actual
+majority,Majority baseline,random,Random 80/20,Not aged,Not aged,12090,1.0
+majority,Majority baseline,random,Random 80/20,Not aged,Aged,0,0.0
+majority,Majority baseline,random,Random 80/20,Aged,Not aged,1131,1.0
+majority,Majority baseline,random,Random 80/20,Aged,Aged,0,0.0
+price_only_lr,Price-only logistic,random,Random 80/20,Not aged,Not aged,8656,0.7159636062861869
+price_only_lr,Price-only logistic,random,Random 80/20,Not aged,Aged,3434,0.28403639371381306
+price_only_lr,Price-only logistic,random,Random 80/20,Aged,Not aged,636,0.5623342175066313
+price_only_lr,Price-only logistic,random,Random 80/20,Aged,Aged,495,0.4376657824933687
+logistic_regression,Logistic regression,random,Random 80/20,Not aged,Not aged,10850,0.8974358974358975
+logistic_regression,Logistic regression,random,Random 80/20,Not aged,Aged,1240,0.10256410256410256
+logistic_regression,Logistic regression,random,Random 80/20,Aged,Not aged,577,0.5101679929266136
+logistic_regression,Logistic regression,random,Random 80/20,Aged,Aged,554,0.48983200707338637
+random_forest,Random forest,random,Random 80/20,Not aged,Not aged,11253,0.9307692307692308
+random_forest,Random forest,random,Random 80/20,Not aged,Aged,837,0.06923076923076923
+random_forest,Random forest,random,Random 80/20,Aged,Not aged,580,0.5128205128205128
+random_forest,Random forest,random,Random 80/20,Aged,Aged,551,0.48717948717948717
+random_forest_no_price,Random forest (no price),random,Random 80/20,Not aged,Not aged,10804,0.893631100082713
+random_forest_no_price,Random forest (no price),random,Random 80/20,Not aged,Aged,1286,0.10636889991728701
+random_forest_no_price,Random forest (no price),random,Random 80/20,Aged,Not aged,526,0.4650751547303271
+random_forest_no_price,Random forest (no price),random,Random 80/20,Aged,Aged,605,0.5349248452696729
+majority,Majority baseline,dealer,Unseen dealers,Not aged,Not aged,11955,1.0
+majority,Majority baseline,dealer,Unseen dealers,Not aged,Aged,0,0.0
+majority,Majority baseline,dealer,Unseen dealers,Aged,Not aged,1062,1.0
+majority,Majority baseline,dealer,Unseen dealers,Aged,Aged,0,0.0
+price_only_lr,Price-only logistic,dealer,Unseen dealers,Not aged,Not aged,8365,0.6997072354663321
+price_only_lr,Price-only logistic,dealer,Unseen dealers,Not aged,Aged,3590,0.30029276453366793
+price_only_lr,Price-only logistic,dealer,Unseen dealers,Aged,Not aged,575,0.5414312617702448
+price_only_lr,Price-only logistic,dealer,Unseen dealers,Aged,Aged,487,0.4585687382297552
+logistic_regression,Logistic regression,dealer,Unseen dealers,Not aged,Not aged,10806,0.9038895859473024
+logistic_regression,Logistic regression,dealer,Unseen dealers,Not aged,Aged,1149,0.09611041405269762
+logistic_regression,Logistic regression,dealer,Unseen dealers,Aged,Not aged,596,0.5612052730696798
+logistic_regression,Logistic regression,dealer,Unseen dealers,Aged,Aged,466,0.4387947269303202
+random_forest,Random forest,dealer,Unseen dealers,Not aged,Not aged,11058,0.9249686323713927
+random_forest,Random forest,dealer,Unseen dealers,Not aged,Aged,897,0.07503136762860728
+random_forest,Random forest,dealer,Unseen dealers,Aged,Not aged,556,0.5235404896421846
+random_forest,Random forest,dealer,Unseen dealers,Aged,Aged,506,0.4764595103578154
+random_forest_no_price,Random forest (no price),dealer,Unseen dealers,Not aged,Not aged,10716,0.8963613550815558
+random_forest_no_price,Random forest (no price),dealer,Unseen dealers,Not aged,Aged,1239,0.10363864491844417
+random_forest_no_price,Random forest (no price),dealer,Unseen dealers,Aged,Not aged,533,0.5018832391713748
+random_forest_no_price,Random forest (no price),dealer,Unseen dealers,Aged,Aged,529,0.4981167608286252
+majority,Majority baseline,date,Later dates (Oct 7–20),Not aged,Not aged,12663,1.0
+majority,Majority baseline,date,Later dates (Oct 7–20),Not aged,Aged,0,0.0
+majority,Majority baseline,date,Later dates (Oct 7–20),Aged,Not aged,1337,1.0
+majority,Majority baseline,date,Later dates (Oct 7–20),Aged,Aged,0,0.0
+price_only_lr,Price-only logistic,date,Later dates (Oct 7–20),Not aged,Not aged,9592,0.7574824291242201
+price_only_lr,Price-only logistic,date,Later dates (Oct 7–20),Not aged,Aged,3071,0.24251757087577983
+price_only_lr,Price-only logistic,date,Later dates (Oct 7–20),Aged,Not aged,791,0.5916230366492147
+price_only_lr,Price-only logistic,date,Later dates (Oct 7–20),Aged,Aged,546,0.4083769633507853
+logistic_regression,Logistic regression,date,Later dates (Oct 7–20),Not aged,Not aged,11679,0.9222932954276238
+logistic_regression,Logistic regression,date,Later dates (Oct 7–20),Not aged,Aged,984,0.07770670457237622
+logistic_regression,Logistic regression,date,Later dates (Oct 7–20),Aged,Not aged,690,0.5160807778608826
+logistic_regression,Logistic regression,date,Later dates (Oct 7–20),Aged,Aged,647,0.4839192221391174
+random_forest,Random forest,date,Later dates (Oct 7–20),Not aged,Not aged,11915,0.9409302692884782
+random_forest,Random forest,date,Later dates (Oct 7–20),Not aged,Aged,748,0.05906973071152176
+random_forest,Random forest,date,Later dates (Oct 7–20),Aged,Not aged,653,0.48840688107703817
+random_forest,Random forest,date,Later dates (Oct 7–20),Aged,Aged,684,0.5115931189229619
+random_forest_no_price,Random forest (no price),date,Later dates (Oct 7–20),Not aged,Not aged,11597,0.9158177367132591
+random_forest_no_price,Random forest (no price),date,Later dates (Oct 7–20),Not aged,Aged,1066,0.0841822632867409
+random_forest_no_price,Random forest (no price),date,Later dates (Oct 7–20),Aged,Not aged,584,0.4367988032909499
+random_forest_no_price,Random forest (no price),date,Later dates (Oct 7–20),Aged,Aged,753,0.5632011967090501

@@ -86,8 +86,44 @@ are already loaded, and refuses a different file for a date that's already loade
   - `v_aging_by_segment`, `v_slice_electric_by_state`, `v_slice_cpo_by_make`,
     `v_dice_body_mileage_region` and `v_aging_by_price_position`: segment views, each with
     `top_dealer_share` for dealer concentration.
-  - `v_slow_dealers`: dealers with 20 or more listings.
+  - `v_slow_dealers`: dealers with 20 or more listings, ranked by aged share.
   - `v_cohort_drift`: one row per first-seen date.
+  - `v_model_dataset` (`sql/03_view_model.sql`): the only input the models read. It contains no
+    leaky columns.
+
+## Analysis (EDA and models)
+
+`notebooks/01_eda.ipynb` covers the censoring check, dealer concentration and feature profiles.
+`notebooks/02_models.ipynb` fits the baselines, logistic regression and random forest on random,
+dealer-grouped and date splits. Both call the tested `mining/` package and write `results/*.csv` and
+`results/figures/*.png`. To re-run them:
+
+```bash
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/01_eda.ipynb
+```
+
+```bash
+.venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/02_models.ipynb
+```
+
+`docs/findings_qa.md` answers the project's questions with the numbers.
+
+## Dashboard
+
+Export the Tableau extracts after any rebuild or model re-run:
+
+```bash
+.venv/bin/python -m etl.export_extracts
+```
+
+This writes `dashboard/extracts/`:
+- `listings.csv`: one row per listing, with readable labels and band sort keys.
+- Small view extracts: cohort drift, segment concentration, price position and slow dealers.
+- Model results: metrics, a long-format confusion matrix and the top drivers.
+- `extracts_manifest.csv`: row counts and the export time.
+
+The command exits non-zero if `listings.csv` disagrees with the warehouse. To build the five-page
+Tableau Public workbook from these files, follow `dashboard/BUILD_GUIDE.md`.
 
 ## Folder map
 
@@ -99,7 +135,8 @@ DW-and-DM-Project/
 ├── data/raw/               # materialized canonical CSVs + MANIFEST.csv (git-ignored)
 ├── sql/
 │   ├── 01_schema.sql       # star schema (supersedes the Phase 2 draft)
-│   └── 02_views_olap.sql   # OLAP, dealer-concentration and cohort views
+│   ├── 02_views_olap.sql   # OLAP, dealer-concentration and cohort views
+│   └── 03_view_model.sql   # v_model_dataset for the classifiers
 ├── etl/
 │   ├── db.py               # .env loading, connections, SQL file runner
 │   ├── parsing.py          # value parsing rules and the target rule
@@ -107,13 +144,17 @@ DW-and-DM-Project/
 │   ├── materialize.py      # canonical file per date, iCloud-safe, with manifest
 │   ├── loader.py           # transactional single-file loader
 │   ├── batch.py            # manifest-driven, idempotent batch load
-│   └── reconcile.py        # rebuild + post-load verification report
-├── tests/                  # pytest: parsing, schema, materialize, loader, batch, reconcile, views
-└── docs/                   # design spec, plans, reconciliation report
+│   ├── reconcile.py        # rebuild + post-load verification report
+│   └── export_extracts.py  # warehouse + results -> dashboard/extracts/*.csv
+├── mining/                 # dataset, splits, metrics, models, EDA stats, results tables
+├── notebooks/              # 01_eda.ipynb, 02_models.ipynb (committed with outputs)
+├── results/                # model metrics, drivers, cross-check, figures
+├── dashboard/              # extracts/, BUILD_GUIDE.md, Tableau workbook, screenshots
+├── tests/                  # pytest for every module above
+└── docs/                   # design spec, plans, reconciliation report, findings
 ```
 
-Later plans will add `sql/03_view_model.sql`, `notebooks/` (EDA and models), `dashboard/`
-(Tableau extracts) and `llm/` (text-to-SQL evaluation on NRP).
+A later plan adds `llm/` (text-to-SQL evaluation on NRP).
 
 ## Data source and attribution
 

@@ -1,0 +1,113 @@
+body_style,fuel_type,vehicle_condition,n_listings,n_dealers,n_aged,share_aged,avg_days_on_market,top_dealer_share
+crossover,Gasoline,USED,18696,9716,1583,0.0847,12.89,0.0021
+sedan,Gasoline,USED,11959,7192,649,0.0543,9.76,0.0026
+suv,Gasoline,USED,8198,5595,792,0.0966,13.90,0.0022
+pickup_truck,Gasoline,USED,7044,4963,585,0.0830,11.85,0.0027
+coupe,Gasoline,USED,2002,1672,113,0.0564,12.05,0.0040
+crossover,Gasoline,CPO,1485,1054,364,0.2451,37.51,0.0074
+pickup_truck,Flex Fuel Vehicle,USED,1274,1138,50,0.0392,7.74,0.0031
+minivan,Gasoline,USED,1192,1063,79,0.0663,9.77,0.0059
+hatchback,Gasoline,USED,1093,998,68,0.0622,10.82,0.0055
+convertible,Gasoline,USED,961,848,41,0.0427,11.67,0.0094
+sedan,Hybrid,USED,866,731,78,0.0901,12.79,0.0104
+pickup_truck,Diesel,USED,856,756,64,0.0748,12.24,0.0058
+pickup_truck,Biodiesel,USED,840,732,75,0.0893,13.47,0.0060
+crossover,Hybrid,USED,815,699,72,0.0883,15.71,0.0061
+suv,Gasoline,CPO,628,518,181,0.2882,33.20,0.0080
+wagon,Gasoline,USED,628,591,28,0.0446,9.05,0.0048
+suv,Hybrid,USED,583,483,87,0.1492,23.70,0.0137
+sedan,Gasoline,CPO,570,431,111,0.1947,38.09,0.0246
+crossover,Electric,USED,499,393,35,0.0701,15.72,0.0341
+van,Gasoline,USED,493,420,32,0.0649,9.52,0.0142
+sedan,Electric,USED,486,381,33,0.0679,11.91,0.0947
+crossover,Flex Fuel Vehicle,USED,359,334,23,0.0641,11.90,0.0084
+suv,Flex Fuel Vehicle,USED,339,328,4,0.0118,6.32,0.0059
+hatchback,Hybrid,USED,331,296,12,0.0363,8.79,0.0091
+suv,Electric,USED,302,253,42,0.1391,22.42,0.0199
+sedan,Flex Fuel Vehicle,USED,292,284,9,0.0308,7.21,0.0068
+pickup_truck,,USED,291,275,23,0.0790,10.25,0.0069
+pickup_truck,Gasoline,CPO,282,228,64,0.2270,23.96,0.0177
+van,Flex Fuel Vehicle,USED,229,195,15,0.0655,14.10,0.0175
+pickup_truck,Hybrid,USED,165,155,22,0.1333,12.19,0.0182
+minivan,Flex Fuel Vehicle,USED,160,155,8,0.0500,7.94,0.0188
+crossover,Hybrid,CPO,158,140,36,0.2278,33.07,0.0190
+minivan,Hybrid,USED,153,138,16,0.1046,16.21,0.0261
+sedan,,USED,134,126,6,0.0448,7.84,0.0149
+crossover,,USED,128,119,7,0.0547,9.52,0.0313
+sedan,Hybrid,CPO,110,94,23,0.2091,30.71,0.0636
+suv,Hybrid,CPO,110,97,37,0.3364,59.13,0.0273
+suv,Diesel,USED,91,89,11,0.1209,12.49,0.0220
+hatchback,Electric,USED,82,75,1,0.0122,7.66,0.0244
+coupe,Gasoline,CPO,81,69,17,0.2099,23.91,0.0370
+suv,,USED,79,78,8,0.1013,13.80,0.0253
+crossover,Electric,CPO,73,62,9,0.1233,14.64,0.0548
+wagon,Hybrid,USED,63,62,0,0.0000,7.65,0.0317
+suv,Electric,CPO,55,50,12,0.2182,38.05,0.0545
+sedan,Electric,CPO,51,37,9,0.1765,23.88,0.0784
+pickup_truck,Electric,USED,46,39,3,0.0652,24.98,0.0652
+,Gasoline,USED,42,40,3,0.0714,7.86,0.0476
+hatchback,Gasoline,CPO,41,40,7,0.1707,26.83,0.0488
+coupe,,USED,39,39,0,0.0000,9.21,0.0256
+hatchback,Flex Fuel Vehicle,USED,36,36,1,0.0278,6.97,0.0278
+convertible,Gasoline,CPO,34,32,4,0.1176,21.68,0.0882
+van,Diesel,USED,31,31,3,0.0968,13.58,0.0323
+coupe,Hybrid,USED,30,30,1,0.0333,11.63,0.0333
+pickup_truck,Biodiesel,CPO,30,30,16,0.5333,34.83,0.0333
+sedan,Diesel,USED,30,30,0,0.0000,10.17,0.0333
+minivan,Gasoline,CPO,29,29,15,0.5172,50.79,0.0345
+van,,USED,27,24,1,0.0370,35.41,0.1481
+crossover,Diesel,USED,24,24,0,0.0000,5.50,0.0417
+pickup_truck,Hybrid,CPO,22,17,6,0.2727,23.50,0.2727
+minivan,Hybrid,CPO,21,20,4,0.1905,20.38,0.0952
+pickup_truck,Diesel,CPO,21,21,8,0.3810,31.48,0.0476
+hatchback,Hybrid,CPO,20,17,7,0.3500,35.30,0.1500
+convertible,,USED,19,19,0,0.0000,6.53,0.0526
+hatchback,,USED,19,19,0,0.0000,8.68,0.0526
+wagon,Gasoline,CPO,19,15,3,0.1579,28.16,0.2105
+,Electric,USED,14,14,0,0.0000,2.86,0.0714
+van,Biodiesel,USED,14,13,7,0.5000,127.93,0.1429
+pickup_truck,Flex Fuel Vehicle,CPO,13,11,3,0.2308,25.54,0.1538
+convertible,Flex Fuel Vehicle,USED,12,12,1,0.0833,8.08,0.0833
+pickup_truck,,CPO,12,12,1,0.0833,17.42,0.0833
+,Hybrid,USED,11,11,3,0.2727,116.45,0.0909
+,,USED,10,10,0,0.0000,12.40,0.1000
+convertible,Hybrid,USED,9,9,1,0.1111,12.00,0.1111
+coupe,Electric,USED,9,8,3,0.3333,85.78,0.2222
+wagon,Electric,USED,9,9,3,0.3333,14.33,0.1111
+crossover,,CPO,8,8,4,0.5000,99.63,0.1250
+van,Electric,USED,7,5,1,0.1429,7.71,0.4286
+crossover,Flex Fuel Vehicle,CPO,6,6,1,0.1667,17.83,0.1667
+hatchback,Electric,CPO,6,6,3,0.5000,26.83,0.1667
+wagon,Diesel,USED,6,6,0,0.0000,9.33,0.1667
+wagon,Flex Fuel Vehicle,USED,6,6,0,0.0000,3.00,0.1667
+coupe,Electric,CPO,5,4,1,0.2000,45.20,0.4000
+minivan,,USED,5,5,0,0.0000,8.80,0.2000
+suv,,CPO,5,5,3,0.6000,35.20,0.2000
+wagon,,USED,5,5,0,0.0000,5.80,0.2000
+wagon,Electric,CPO,5,5,1,0.2000,17.20,0.2000
+convertible,Hybrid,CPO,4,4,0,0.0000,10.00,0.2500
+coupe,Hybrid,CPO,4,4,0,0.0000,1.75,0.2500
+hatchback,Diesel,USED,4,4,0,0.0000,4.75,0.2500
+sedan,Fuel Cell,USED,4,3,0,0.0000,10.50,0.5000
+suv,Diesel,CPO,4,4,1,0.2500,23.75,0.2500
+,Biodiesel,USED,3,3,0,0.0000,7.67,0.3333
+,Flex Fuel Vehicle,USED,3,3,0,0.0000,16.33,0.3333
+convertible,Diesel,USED,3,3,1,0.3333,22.67,0.3333
+minivan,Electric,CPO,3,2,1,0.3333,111.00,0.6667
+minivan,Electric,USED,3,3,0,0.0000,9.33,0.3333
+sedan,Compressed Natural Gas,USED,3,3,0,0.0000,3.33,0.3333
+van,Flex Fuel Vehicle,CPO,3,3,1,0.3333,23.33,0.3333
+,Diesel,USED,2,2,0,0.0000,0.00,0.5000
+,Electric,CPO,2,2,0,0.0000,8.50,0.5000
+coupe,Flex Fuel Vehicle,USED,2,2,0,0.0000,0.00,0.5000
+sedan,Fuel Cell,CPO,2,2,0,0.0000,12.00,0.5000
+van,Gasoline,CPO,2,2,0,0.0000,13.50,0.5000
+,,CPO,1,1,0,0.0000,12.00,1.0000
+,Gasoline,CPO,1,1,0,0.0000,17.00,1.0000
+convertible,Electric,USED,1,1,0,0.0000,11.00,1.0000
+coupe,,CPO,1,1,0,0.0000,14.00,1.0000
+sedan,,CPO,1,1,0,0.0000,10.00,1.0000
+sedan,Flex Fuel Vehicle,CPO,1,1,0,0.0000,26.00,1.0000
+suv,Flex Fuel Vehicle,CPO,1,1,0,0.0000,28.00,1.0000
+van,Compressed Natural Gas,USED,1,1,1,1.0000,79.00,1.0000
+van,Electric,CPO,1,1,0,0.0000,11.00,1.0000
