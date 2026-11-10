@@ -54,6 +54,17 @@ def two_file_raw_with_backwards_row(tmp_path):
 
 
 @pytest.fixture
+def model_view(test_conn, two_file_raw):
+    """two_file_raw loaded into cargurus_dw_test, with the OLAP and model views applied."""
+    from etl.batch import run_batch
+
+    run_batch(test_conn, two_file_raw)
+    for name in ("02_views_olap.sql", "03_view_model.sql"):
+        run_sql_file(test_conn, REPO_ROOT / "sql" / name)
+    return test_conn
+
+
+@pytest.fixture
 def real_raw_dir():
     """The materialized canonical CSVs; skips until etl.materialize has been run."""
     raw = REPO_ROOT / "data" / "raw"
