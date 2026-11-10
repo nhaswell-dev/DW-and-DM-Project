@@ -14,6 +14,14 @@ SELECT
   f.vehicle_key, v.model_year, v.make, v.model, v.trim_name, v.body_style, v.fuel_type,
   v.drivetrain, v.transmission, v.engine, v.vehicle_condition,
   CAST(YEAR(d.full_date) AS SIGNED) - CAST(v.model_year AS SIGNED) AS vehicle_age,
+  CASE
+    WHEN v.model_year IS NULL THEN NULL
+    WHEN CAST(YEAR(d.full_date) AS SIGNED) - CAST(v.model_year AS SIGNED) <= 2 THEN '0-2'
+    WHEN CAST(YEAR(d.full_date) AS SIGNED) - CAST(v.model_year AS SIGNED) <= 5 THEN '3-5'
+    WHEN CAST(YEAR(d.full_date) AS SIGNED) - CAST(v.model_year AS SIGNED) <= 10 THEN '6-10'
+    WHEN CAST(YEAR(d.full_date) AS SIGNED) - CAST(v.model_year AS SIGNED) <= 15 THEN '11-15'
+    ELSE '16+'
+  END AS age_band,
   f.dealer_key, dl.seller_id, dl.seller_name, dl.seller_type, dl.is_franchise_dealer,
   dl.seller_sales_status, dl.seller_rating, dl.seller_review_count,
   f.location_key, l.seller_country AS country, l.census_region, l.seller_state, l.seller_city,
@@ -184,7 +192,9 @@ SELECT
   COUNT(DISTINCT seller_id) AS n_dealers,
   CAST(COALESCE(SUM(high_inventory_age = 1), 0) AS UNSIGNED) AS n_aged,
   CAST(SUM(high_inventory_age = 1) / NULLIF(COUNT(high_inventory_age), 0) AS DECIMAL(6,4)) AS share_aged,
-  CAST(AVG(days_on_market) AS DECIMAL(8,2)) AS avg_days_on_market
+  CAST(AVG(days_on_market) AS DECIMAL(8,2)) AS avg_days_on_market,
+  RANK() OVER (ORDER BY SUM(high_inventory_age = 1) / NULLIF(COUNT(high_inventory_age), 0) DESC,
+               COUNT(*) DESC) AS aged_rank
 FROM v_listing_flat
 WHERE seller_id IS NOT NULL
 GROUP BY seller_id

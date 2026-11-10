@@ -1,12 +1,5 @@
 from etl.db import REPO_ROOT, run_sql_file
-
-
-def cols(conn, table):
-    cur = conn.cursor()
-    cur.execute(
-        "SELECT column_name FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name=%s "
-        "ORDER BY ordinal_position", (table,))
-    return [r[0] for r in cur.fetchall()]
+from tests.helpers import cols
 
 
 def test_fact_listing_columns(test_conn):

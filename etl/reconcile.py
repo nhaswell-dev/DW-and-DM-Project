@@ -20,8 +20,9 @@ from etl.batch import manifest_problems, read_manifest, run_batch, verify_raw
 from etl.db import DEFAULT_DATABASE, REPO_ROOT, connect, connect_server, load_env, run_sql_file
 from etl.materialize import ManifestRow
 
-SCHEMA_SQL = REPO_ROOT / "sql" / "01_schema.sql"
-VIEWS_SQL = REPO_ROOT / "sql" / "02_views_olap.sql"
+def sql_files() -> list[Path]:
+    """Every numbered SQL file (01_schema, 02_views_olap, 03_view_model, ...) in apply order."""
+    return sorted(REPO_ROOT.glob("sql/[0-9][0-9]_*.sql"))
 FOREIGN_KEYS = [  # (fact column, parent table, parent key)
     ("first_seen_date_key", "dim_date", "date_key"),
     ("source_file_id", "etl_source_file", "source_file_id"),
@@ -172,9 +173,8 @@ def rebuild(database: str, raw_dir: Path) -> None:
         cursor.execute(f"DROP DATABASE IF EXISTS `{database}`")
         cursor.execute(f"CREATE DATABASE `{database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci")
     with closing(connect(database)) as conn:
-        run_sql_file(conn, SCHEMA_SQL)
-        if VIEWS_SQL.exists():
-            run_sql_file(conn, VIEWS_SQL)
+        for path in sql_files():
+            run_sql_file(conn, path)
         run_batch(conn, raw_dir)
 
 

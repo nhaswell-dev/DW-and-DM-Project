@@ -47,6 +47,13 @@ def write_manifest(directory: Path, rows: list) -> Path:
     return path
 
 
+def cols(conn, table: str) -> list[str]:
+    """Column names of a table or view in the connection's current database, in order."""
+    return [r[0] for r in q(conn, "SELECT column_name FROM information_schema.columns "
+                                  "WHERE table_schema=DATABASE() AND table_name=%s ORDER BY ordinal_position",
+                            (table,))]
+
+
 def q(conn, sql: str, params: tuple = ()) -> list[tuple]:
     """Execute sql and return every row."""
     with closing(conn.cursor()) as cursor:

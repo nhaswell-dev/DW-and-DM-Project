@@ -72,6 +72,15 @@ def test_vehicle_age_handles_next_model_year(test_conn, view_data):
              "ORDER BY listing_id") == [("A1", 4), ("B3", -1)]
 
 
+def test_age_band(test_conn, view_data):   # A1 is a 2022 car seen in 2026; B3 is a 2027 model
+    assert dict(q(test_conn, "SELECT listing_id, age_band FROM v_listing_flat WHERE listing_id IN ('A1','B3')")) == {
+        "A1": "3-5", "B3": "0-2"}
+
+
+def test_slow_dealers_ranked(test_conn, view_data):
+    assert q(test_conn, "SELECT seller_id, aged_rank FROM v_slow_dealers") == [("A", 1)]
+
+
 def test_top_dealer_share(test_conn, view_data):   # all 24 listings share one body/fuel/condition segment
     assert q(test_conn, "SELECT n_dealers, top_dealer_share FROM v_aging_by_segment") == [(2, Decimal("0.8750"))]
 
