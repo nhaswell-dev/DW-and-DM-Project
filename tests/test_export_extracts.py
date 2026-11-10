@@ -1,0 +1,79 @@
+import csv
+from pathlib import Path
+
+import pytest
+
+from etl.export_extracts import LISTING_COLUMNS, VIEW_EXTRACTS, export_warehouse, label_row, write_manifest
+
+MASKED = ("seller_name", "latitude", "longitude", "street", "phone", "website", "vin")
+
+
+def read_csv(path: Path) -> tuple[list[str], list[list[str]]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.reader(handle))
+    return rows[0], rows[1:]
+
+
+def test_label_row_labels_and_orders():
+    r = label_row({"high_inventory_age": 1, "is_franchise_dealer": None, "has_vehicle_history_report": 1,
+                   "age_band": "16+", "mileage_band": "100-150k", "price_diff_band": "below_market_2k+"})
+    assert (r["aged_label"], r["franchise_label"], r["history_report_label"]) == (
+        "Aged (>30 days)", "Not flagged", "Has history report")
+    assert (r["age_band_order"], r["mileage_band_order"], r["price_band_order"]) == (5, 5, 1)
+    blank = label_row({"high_inventory_age": None, "age_band": None, "mileage_band": None, "price_diff_band": None,
+                       "is_franchise_dealer": 1, "has_vehicle_history_report": None})
+    assert blank["aged_label"] is None and blank["franchise_label"] == "Franchise"
+    assert blank["history_report_label"] == "Not flagged" and blank["age_band_order"] is None
+    assert label_row({"high_inventory_age": 0, "age_band": None, "mileage_band": None, "price_diff_band": None,
+                      "is_franchise_dealer": None, "has_vehicle_history_report": None})["aged_label"] == "Not aged"
+
+
+@pytest.mark.integration
+def test_listings_extract(test_conn, model_view, tmp_path):
+    counts = export_warehouse(test_conn, tmp_path)
+    header, rows = read_csv(tmp_path / "listings.csv")
+    assert header == LISTING_COLUMNS and counts["listings"] == len(rows) == 4
+    assert set(counts) == {"listings", *VIEW_EXTRACTS}
+    assert sorted(r[header.index("aged_label")] for r in rows) == ["Aged (>30 days)", "Aged (>30 days)",
+                                                                   "Not aged", "Not aged"]
+    assert {r[header.index("first_seen_date")] for r in rows} == {"2026-01-01", "2026-01-02"}
+
+
+@pytest.mark.integration
+def test_nulls_are_empty_cells(test_conn, model_view, tmp_path):
+    export_warehouse(test_conn, tmp_path)
+    for path in tmp_path.glob("*.csv"):
+        cells = {cell for row in read_csv(path)[1] for cell in row}
+        assert not {"None", "nan", "NaN", "NULL"} & cells, path.name
+
+
+@pytest.mark.integration
+def test_share_columns_are_fractions(test_conn, model_view, tmp_path):
+    export_warehouse(test_conn, tmp_path)
+    checked = 0
+    for path in tmp_path.glob("*.csv"):
+        header, rows = read_csv(path)
+        for i, name in enumerate(header):
+            if "share" in name:
+                for row in rows:
+                    if row[i] != "":
+                        assert 0.0 <= float(row[i]) <= 1.0, (path.name, name, row[i])
+                        checked += 1
+    assert checked > 0
+
+
+@pytest.mark.integration
+def test_no_masked_columns(test_conn, model_view, tmp_path):
+    export_warehouse(test_conn, tmp_path)
+    for path in tmp_path.glob("*.csv"):
+        header, _ = read_csv(path)
+        assert not [h for h in header if any(m in h for m in MASKED)], path.name
+
+
+@pytest.mark.integration
+def test_manifest_row_counts_match_files(test_conn, model_view, tmp_path):
+    counts = export_warehouse(test_conn, tmp_path)
+    header, rows = read_csv(write_manifest(counts, tmp_path))
+    assert header == ["extract", "rows", "exported_at"]
+    for extract, n, _ in rows:
+        assert int(n) == len(read_csv(tmp_path / f"{extract}.csv")[1])
