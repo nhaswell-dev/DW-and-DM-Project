@@ -16,6 +16,7 @@ import os
 import sys
 import time
 from dataclasses import asdict, dataclass
+from datetime import date, timedelta
 from pathlib import Path
 from typing import Callable
 
@@ -51,6 +52,19 @@ def discover_candidates(source_root: Path) -> dict[str, list[Path]]:
     return {date: sorted(paths, key=lambda p: p.parents[2].name) for date, paths in sorted(by_date.items())}
 
 
+def missing_dates(dates: list[str]) -> list[str]:
+    """ISO dates absent between the earliest and latest of `dates` (the exports are daily)."""
+    if not dates:
+        return []
+    have = {date.fromisoformat(d) for d in dates}
+    day, last, gaps = min(have), max(have), []
+    while day <= last:
+        if day not in have:
+            gaps.append(day.isoformat())
+        day += timedelta(days=1)
+    return gaps
+
+
 def read_bytes_with_retry(path: Path, attempts: int = 6, base_delay_s: float = 2.0,
                           reader: Reader = Path.read_bytes) -> bytes:
     """Read a file, backing off base_delay_s * 2**i after each TimeoutError/OSError."""
@@ -78,15 +92,21 @@ def count_rows(data: bytes) -> int:
 def materialize(source_root: Path, dest_dir: Path, reader: Reader = Path.read_bytes,
                 base_delay_s: float = 2.0) -> list[ManifestRow]:
     """Write dest_dir/YYYY-MM-DD.csv per date plus MANIFEST.csv, or raise and write nothing."""
+    candidates = discover_candidates(source_root)
+    if not candidates:
+        raise MaterializeError(f"no daily CSVs found under {source_root}/{CANDIDATE_GLOB}; check --source")
+    gaps = missing_dates(list(candidates))
+    if gaps:
+        raise MaterializeError(f"{len(gaps)} dates missing from the exports: {', '.join(gaps[:10])}")
     chosen: list[tuple[ManifestRow, bytes]] = []
-    for date, paths in discover_candidates(source_root).items():
+    for day, paths in candidates.items():
         copies = [(path, read_bytes_with_retry(path, base_delay_s=base_delay_s, reader=reader)) for path in paths]
         hashes = {hashlib.sha256(data).hexdigest() for _, data in copies}
         if len(hashes) > 1:
             folders = ", ".join(path.parents[2].name for path, _ in copies)
-            raise HashMismatchError(f"{date}: copies differ across export folders ({folders})")
+            raise HashMismatchError(f"{day}: copies differ across export folders ({folders})")
         first_path, data = copies[0]
-        row = ManifestRow(date=date, file_name=f"{date}.csv", source_folder=first_path.parents[2].name,
+        row = ManifestRow(date=day, file_name=f"{day}.csv", source_folder=first_path.parents[2].name,
                           sha256=hashes.pop(), row_count=count_rows(data))
         chosen.append((row, data))
 

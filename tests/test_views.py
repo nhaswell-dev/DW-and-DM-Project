@@ -19,15 +19,19 @@ def listing(listing_id: str, day: str, seller: str, state: str, dom: int, **extr
     return {"listingId": listing_id, "daysOnMarket": str(dom), "_firstSeenAt": f"{day} 08:00:00.000",
             "_lastSeenAt": f"{day} 20:00:00.000", "sellerId": seller, "sellerState": state,
             "sellerCity": "Austin" if state == "TX" else "Albany", "mileage": "60000",
-            "priceDifferential": "-500", "dealRatingKey": "GOOD_PRICE", **SEGMENT, **extra}
+            "priceDifferential": "500", "dealRatingKey": "GOOD_PRICE", **SEGMENT, **extra}
 
 
 @pytest.fixture
 def view_data(test_conn, tmp_path):
     """Dealer A: 21 listings (7 aged) in TX; dealer B: 3 listings in NY; two first-seen dates."""
-    mileages = {"A1": "24999", "A2": "25000", "A3": "150000"}
+    overrides = {"A1": {"mileage": "24999"}, "A2": {"mileage": "25000"}, "A3": {"mileage": "150000"},
+                 "A4": {"priceDifferential": "2000", "dealRatingKey": "GREAT_PRICE"},
+                 "A5": {"priceDifferential": "0", "dealRatingKey": "FAIR_PRICE"},
+                 "A6": {"priceDifferential": "-1999", "dealRatingKey": "POOR_PRICE"},
+                 "A7": {"priceDifferential": "-2000", "dealRatingKey": "OVERPRICED"}}
     a_rows = [listing(f"A{i}", "2026-02-01" if i <= 12 else "2026-02-02", "A", "TX", 45 if i <= 7 else 5,
-                      **({"mileage": mileages[f"A{i}"]} if f"A{i}" in mileages else {}))
+                      **overrides.get(f"A{i}", {}))
               for i in range(1, 22)]
     b_rows = [listing(f"B{i}", "2026-02-02", "B", "NY", 3, **({"year": "2027"} if i == 3 else {}))
               for i in range(1, 4)]
@@ -53,6 +57,14 @@ def test_rollup_state_rows_carry_region(test_conn, view_data):
 def test_mileage_band_boundaries(test_conn, view_data):
     got = dict(q(test_conn, "SELECT mileage, mileage_band FROM v_listing_flat WHERE mileage IN (24999,25000,150000)"))
     assert got == {24999: "0-25k", 25000: "25-50k", 150000: "150k+"}
+
+
+def test_price_diff_band_follows_cargurus_sign(test_conn, view_data):
+    # In CarGurus data a POSITIVE priceDifferential means priced BELOW market (GREAT_PRICE is positive).
+    got = dict(q(test_conn, "SELECT listing_id, price_diff_band FROM v_listing_flat "
+                            "WHERE listing_id IN ('A4','A5','A6','A7','A8')"))
+    assert got == {"A4": "below_market_2k+", "A8": "below_market_0-2k", "A5": "above_market_0-2k",
+                   "A6": "above_market_0-2k", "A7": "above_market_2k+"}
 
 
 def test_vehicle_age_handles_next_model_year(test_conn, view_data):

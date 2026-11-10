@@ -2,12 +2,13 @@ import shutil
 
 import pytest
 
-from etl.batch import read_manifest, run_batch
+from etl.batch import ManifestMismatchError, read_manifest, run_batch
 from etl.materialize import ManifestRow
-from etl.reconcile import run_checks, write_report
-from tests.helpers import write_manifest
+from etl.reconcile import rebuild, run_checks, write_report
+from tests.conftest import TEST_DATABASE
+from tests.helpers import q, write_manifest
 
-CHECK_ORDER = ["files_loaded", "row_counts_match", "fact_total", "no_duplicate_listing_ids", "no_orphan_fks",
+CHECK_ORDER = ["manifest_complete", "files_loaded", "row_counts_match", "fact_total", "no_duplicate_listing_ids", "no_orphan_fks",
                "null_rates", "target_distribution", "last_seen_before_first_seen"]
 
 
@@ -35,6 +36,34 @@ def test_unloaded_manifest_entry_fails(test_conn, two_file_raw):
     run_batch(test_conn, two_file_raw)
     extra = read_manifest(two_file_raw) + [ManifestRow("2026-01-03", "2026-01-03.csv", "x", "0" * 64, 5)]
     assert not by_name(run_checks(test_conn, extra))["files_loaded"].passed
+
+
+def test_empty_manifest_fails(test_conn):
+    r = by_name(run_checks(test_conn, []))
+    assert not r["manifest_complete"].passed and r["manifest_complete"].blocking
+
+
+def test_manifest_with_date_gap_fails(test_conn, two_file_raw):
+    run_batch(test_conn, two_file_raw)
+    gap = read_manifest(two_file_raw) + [ManifestRow("2026-01-04", "2026-01-04.csv", "x", "0" * 64, 5)]
+    r = by_name(run_checks(test_conn, gap))
+    assert not r["manifest_complete"].passed and "2026-01-03" in r["manifest_complete"].detail
+
+
+def test_null_rates_cover_dimension_columns(test_conn, two_file_raw):
+    run_batch(test_conn, two_file_raw)
+    detail = by_name(run_checks(test_conn, read_manifest(two_file_raw)))["null_rates"].detail
+    assert "| fact_listing | mileage |" in detail
+    assert "| dim_dealer | is_franchise_dealer | 1.000 |" in detail
+    assert "| dim_location | census_region | 0.000 |" in detail
+
+
+def test_rebuild_checks_raw_files_before_dropping(test_conn, two_file_raw):
+    run_batch(test_conn, two_file_raw)   # the existing warehouse: 4 rows
+    (two_file_raw / "2026-01-02.csv").write_bytes(b"listingId,daysOnMarket,_firstSeenAt\nX,1,2026-01-02 00:00:00\n")
+    with pytest.raises(ManifestMismatchError, match="2026-01-02.csv"):
+        rebuild(TEST_DATABASE, two_file_raw)
+    assert q(test_conn, "SELECT COUNT(*) FROM fact_listing") == [(4,)]   # nothing was dropped
 
 
 def test_last_seen_before_first_seen_is_reported_not_failed(test_conn, two_file_raw_with_backwards_row):

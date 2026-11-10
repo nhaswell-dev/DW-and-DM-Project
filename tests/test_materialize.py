@@ -64,5 +64,23 @@ def test_always_failing_file_aborts_without_manifest(tmp_path):
     assert not (dest / "MANIFEST.csv").exists()
 
 
+def test_no_candidates_fails_and_keeps_existing_manifest(tmp_path):
+    src, dest = two_exports(tmp_path, [{"listingId": "2"}, {"listingId": "3"}])
+    materialize(src, dest)
+    good = (dest / "MANIFEST.csv").read_bytes()
+    with pytest.raises(MaterializeError, match="no daily CSVs"):
+        materialize(tmp_path / "wrong-folder", dest)
+    assert (dest / "MANIFEST.csv").read_bytes() == good
+
+
+def test_date_gap_fails_without_writing(tmp_path):
+    src, dest = tmp_path / "src", tmp_path / "raw"
+    export_file(src, MAIN, "2026-09-01", [{"listingId": "1"}])
+    export_file(src, MAIN, "2026-09-03", [{"listingId": "3"}])
+    with pytest.raises(MaterializeError, match="2026-09-02"):
+        materialize(src, dest)
+    assert not (dest / "MANIFEST.csv").exists() and not list(dest.glob("*.csv"))
+
+
 def test_count_rows_handles_quoted_newlines():
     assert count_rows(b'listingId,description\n1,"line one\nline two"\n2,x\n') == 2

@@ -29,11 +29,13 @@ SELECT
     ELSE '150k+'
   END AS mileage_band,
   f.price_differential,
+  -- CarGurus sign convention: price_differential = expected price - asking price, so a POSITIVE
+  -- value means priced BELOW market (GREAT_PRICE averages +2,766; OVERPRICED averages -3,643).
   CASE
     WHEN f.price_differential IS NULL THEN NULL
-    WHEN f.price_differential <= -2000 THEN 'below_market_2k+'
-    WHEN f.price_differential < 0 THEN 'below_market_0-2k'
-    WHEN f.price_differential < 2000 THEN 'above_market_0-2k'
+    WHEN f.price_differential >= 2000 THEN 'below_market_2k+'
+    WHEN f.price_differential > 0 THEN 'below_market_0-2k'
+    WHEN f.price_differential > -2000 THEN 'above_market_0-2k'
     ELSE 'above_market_2k+'
   END AS price_diff_band,
   f.deal_rating_key, f.accident_count, f.owner_count, f.has_vehicle_history_report,

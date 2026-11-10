@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from etl.batch import read_manifest, run_batch
+from etl.batch import manifest_problems, read_manifest, run_batch, verify_raw
 from etl.db import DEFAULT_DATABASE, REPO_ROOT, connect, connect_server, load_env, run_sql_file
 from etl.materialize import ManifestRow
 
@@ -42,6 +42,13 @@ class CheckResult:
 def _one(cursor, sql: str, params: tuple = ()):
     cursor.execute(sql, params)
     return cursor.fetchone()
+
+
+def _manifest_complete(manifest: list[ManifestRow]) -> CheckResult:
+    problems = manifest_problems(manifest)
+    detail = (f"{len(manifest)} files, {manifest[0].date} to {manifest[-1].date}, no gaps" if not problems
+              else "; ".join(problems))
+    return CheckResult("manifest_complete", not problems, detail, True)
 
 
 def _files_loaded(cursor, manifest: list[ManifestRow]) -> CheckResult:
@@ -90,13 +97,17 @@ def _no_orphan_fks(cursor) -> CheckResult:
     return CheckResult("no_orphan_fks", not any(orphans.values()), f"orphans: {detail}", True)
 
 
+NULL_RATE_TABLES = ["fact_listing", "dim_vehicle", "dim_dealer", "dim_location"]
+
+
 def _null_rates(cursor) -> CheckResult:
-    cursor.execute("SELECT column_name FROM information_schema.columns WHERE table_schema=DATABASE() "
-                   "AND table_name='fact_listing' ORDER BY ordinal_position")
-    columns = [row[0] for row in cursor.fetchall()]
-    rates = _one(cursor, "SELECT " + ", ".join(f"AVG({c} IS NULL)" for c in columns) + " FROM fact_listing")
-    lines = ["| Column | NULL share |", "|---|---|"]
-    lines += [f"| {c} | {'n/a' if r is None else f'{float(r):.3f}'} |" for c, r in zip(columns, rates)]
+    lines = ["| Table | Column | NULL share |", "|---|---|---|"]
+    for table in NULL_RATE_TABLES:
+        cursor.execute("SELECT column_name FROM information_schema.columns WHERE table_schema=DATABASE() "
+                       "AND table_name=%s ORDER BY ordinal_position", (table,))
+        columns = [row[0] for row in cursor.fetchall()]
+        rates = _one(cursor, "SELECT " + ", ".join(f"AVG(`{c}` IS NULL)" for c in columns) + f" FROM {table}")
+        lines += [f"| {table} | {c} | {'n/a' if r is None else f'{float(r):.3f}'} |" for c, r in zip(columns, rates)]
     return CheckResult("null_rates", True, "\n".join(lines), False)
 
 
@@ -120,6 +131,7 @@ def run_checks(conn, manifest: list[ManifestRow]) -> list[CheckResult]:
     """Run all checks in report order; commits at the end to close its read-only transaction."""
     with closing(conn.cursor()) as cursor:
         results = [
+            _manifest_complete(manifest),
             _files_loaded(cursor, manifest),
             _row_counts_match(cursor, manifest),
             _fact_total(cursor, manifest),
@@ -148,9 +160,14 @@ def write_report(results: list[CheckResult], path: Path) -> None:
 
 
 def rebuild(database: str, raw_dir: Path) -> None:
-    """Drop and recreate `database`, apply the schema (and views if present), then batch-load raw_dir."""
+    """Drop and recreate `database`, apply the schema (and views if present), then batch-load raw_dir.
+
+    Every raw file is read and hash-checked first, so an evicted or changed file stops the
+    rebuild before the existing warehouse is dropped.
+    """
     if not re.fullmatch(r"[A-Za-z0-9_]+", database):
         raise ValueError(f"unsafe database name: {database!r}")
+    verify_raw(raw_dir)
     with closing(connect_server()) as admin, closing(admin.cursor()) as cursor:
         cursor.execute(f"DROP DATABASE IF EXISTS `{database}`")
         cursor.execute(f"CREATE DATABASE `{database}` CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci")
