@@ -1,0 +1,61 @@
+model,model_label,split,split_label,method,rank,feature,value,std
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,1,has_vehicle_history_report=missing vs 1,0.002760566232560595,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,2,images_count missing,0.15293694893182236,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,3,seller_state=RI vs TX,5.186748980411831,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,4,mileage missing,4.137226613611015,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,5,make=Ferrari vs Ford,0.24209509473485952,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,6,options_count missing,0.24912262965915924,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,7,seller_state=HI vs TX,3.610661244532063,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,8,price_differential missing,0.3049958632498703,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,9,seller_state=ND vs TX,3.0209315651801454,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,10,owner_count missing,2.9313573805200295,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,11,seller_state=VT vs TX,2.8286748646888893,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,12,seller_state=DE vs TX,2.8031953760779635,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,13,seller_state=MT vs TX,2.7203896442479456,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,14,deal_rating_key=GREAT_PRICE vs FAIR_PRICE,2.6870151048861244,
+logistic_regression,Logistic regression,random,Random 80/20,odds_ratio,15,make=Scion vs Ford,0.43779628308471913,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,1,has_vehicle_history_report=missing vs 1,0.0014695513560150353,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,2,images_count missing,0.14234919691868017,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,3,seller_state=RI vs TX,5.514486532383509,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,4,seller_state=HI vs TX,4.470674721397407,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,5,options_count missing,0.2667091552046987,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,6,mileage missing,3.633262339205475,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,7,make=Ferrari vs Ford,0.2764113901868111,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,8,price_differential missing,0.29094282776949654,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,9,seller_state=Other vs TX,3.4133551082678473,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,10,owner_count missing,2.8800340452970272,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,11,seller_state=DE vs TX,2.8734758324488228,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,12,deal_rating_key=GREAT_PRICE vs FAIR_PRICE,2.7169414961376956,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,13,seller_state=VT vs TX,2.695424317533736,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,14,seller_state=ND vs TX,2.432898514294049,
+logistic_regression,Logistic regression,dealer,Unseen dealers,odds_ratio,15,seller_state=MT vs TX,2.265195423611747,
+random_forest,Random forest,random,Random 80/20,permutation,1,images_count,0.12292172640435424,0.004162674631985677
+random_forest,Random forest,random,Random 80/20,permutation,2,vehicle_age,0.09729525228986129,0.0067079867338368715
+random_forest,Random forest,random,Random 80/20,permutation,3,is_franchise_dealer,0.07976496770171446,0.003679378618297812
+random_forest,Random forest,random,Random 80/20,permutation,4,mileage,0.05641979484655406,0.002540690878500002
+random_forest,Random forest,random,Random 80/20,permutation,5,owner_count,0.046410672775162184,0.004059975318731952
+random_forest,Random forest,random,Random 80/20,permutation,6,price_differential,0.03795055492273932,0.002293472558425225
+random_forest,Random forest,random,Random 80/20,permutation,7,deal_rating_key,0.037284747685111454,0.004270572842575133
+random_forest,Random forest,random,Random 80/20,permutation,8,has_vehicle_history_report,0.022378029619373196,0.003378331377318439
+random_forest,Random forest,random,Random 80/20,permutation,9,options_count,0.021314556041009326,0.0061782530098071255
+random_forest,Random forest,random,Random 80/20,permutation,10,seller_state,0.017625712993929066,0.0008960070074055008
+random_forest,Random forest,random,Random 80/20,permutation,11,accident_count,0.01472518631848022,0.001717338683370187
+random_forest,Random forest,random,Random 80/20,permutation,12,seller_review_count,0.01406451321444403,0.0037763275476527
+random_forest,Random forest,random,Random 80/20,permutation,13,make,0.011809619806321415,0.0017832952636253835
+random_forest,Random forest,random,Random 80/20,permutation,14,transmission,0.008851867601319285,0.001800103923031083
+random_forest,Random forest,random,Random 80/20,permutation,15,drivetrain,0.007124381590318307,0.0008508993860219986
+random_forest,Random forest,dealer,Unseen dealers,permutation,1,images_count,0.0970996807273162,0.003002721371782064
+random_forest,Random forest,dealer,Unseen dealers,permutation,2,vehicle_age,0.09126205480603086,0.008307598343054534
+random_forest,Random forest,dealer,Unseen dealers,permutation,3,is_franchise_dealer,0.0726372700897492,0.005469272225150306
+random_forest,Random forest,dealer,Unseen dealers,permutation,4,mileage,0.04729954941329789,0.00392254726274661
+random_forest,Random forest,dealer,Unseen dealers,permutation,5,owner_count,0.03704019669052951,0.006400141277539852
+random_forest,Random forest,dealer,Unseen dealers,permutation,6,price_differential,0.03092783759733845,0.003999258251318913
+random_forest,Random forest,dealer,Unseen dealers,permutation,7,deal_rating_key,0.029821731453686905,0.005060890390240157
+random_forest,Random forest,dealer,Unseen dealers,permutation,8,has_vehicle_history_report,0.022369214568658702,0.007044573512572495
+random_forest,Random forest,dealer,Unseen dealers,permutation,9,options_count,0.017673115945177266,0.0024307084865129794
+random_forest,Random forest,dealer,Unseen dealers,permutation,10,seller_review_count,0.014350254553863184,0.002171743511496682
+random_forest,Random forest,dealer,Unseen dealers,permutation,11,transmission,0.011655912899106802,0.001754885822861434
+random_forest,Random forest,dealer,Unseen dealers,permutation,12,accident_count,0.010111896866689885,0.0031583395728851825
+random_forest,Random forest,dealer,Unseen dealers,permutation,13,drivetrain,0.006191988761917145,0.0018841473062495256
+random_forest,Random forest,dealer,Unseen dealers,permutation,14,seller_state,0.0049386283247678684,0.0025023521016248255
+random_forest,Random forest,dealer,Unseen dealers,permutation,15,body_style,0.004532667226479481,0.0017452295114846485

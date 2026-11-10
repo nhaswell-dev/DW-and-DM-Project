@@ -114,3 +114,14 @@ def test_export_results_writes_three_files(tmp_path):
     metrics = pd.read_csv(tmp_path / "model_metrics.csv")
     assert {"model_label", "split_label", "pr_auc"} <= set(metrics.columns)
     assert metrics.loc[(metrics.model == "random_forest") & (metrics.split == "random"), "pr_auc"].round(3).item() == 0.423
+
+
+@pytest.mark.integration
+def test_cli_runs_against_test_database(test_conn, model_view, tmp_path):
+    from etl.export_extracts import main
+    from tests.conftest import TEST_DATABASE
+    assert main(["--out", str(tmp_path), "--database", TEST_DATABASE, "--results", str(REPO_ROOT / "results")]) == 0
+    expected = {"listings", *VIEW_EXTRACTS, "model_metrics", "confusion_long", "drivers_top", "extracts_manifest"}
+    assert {p.stem for p in tmp_path.glob("*.csv")} == expected
+    manifest = dict((e, int(n)) for e, n, _ in read_csv(tmp_path / "extracts_manifest.csv")[1])
+    assert manifest["listings"] == 4 and manifest["model_metrics"] == 15

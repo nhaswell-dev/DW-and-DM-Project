@@ -166,3 +166,44 @@ def export_results(results_dir: Path, out_dir: Path) -> dict[str, int]:
     for stem, table in tables.items():
         table.to_csv(out_dir / f"{stem}.csv", index=False)
     return {stem: len(table) for stem, table in tables.items()}
+
+
+# ---- command line --------------------------------------------------------------------------------------------
+
+def main(argv: list[str] | None = None) -> int:
+    """Export every extract; exit 1 on error or if listings.csv disagrees with the fact table."""
+    import argparse
+    import os
+    import sys
+
+    from etl.db import DEFAULT_DATABASE, connect, load_env
+
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--out", type=Path, default=EXTRACT_DIR)
+    parser.add_argument("--results", type=Path, default=REPO_ROOT / "results")
+    parser.add_argument("--database", default=None, help="defaults to $MYSQL_DATABASE, then cargurus_dw")
+    args = parser.parse_args(argv)
+    load_env()
+    database = args.database or os.getenv("MYSQL_DATABASE") or DEFAULT_DATABASE
+    try:
+        with closing(connect(database)) as conn:
+            counts = export_warehouse(conn, args.out)
+            with closing(conn.cursor()) as cursor:
+                cursor.execute("SELECT COUNT(*) FROM fact_listing")
+                facts = cursor.fetchone()[0]
+            conn.commit()
+        counts.update(export_results(args.results, args.out))
+        write_manifest(counts, args.out)
+    except Exception as err:  # CLI boundary: report any failure and exit non-zero
+        print(f"error: {type(err).__name__}: {err}", file=sys.stderr)
+        return 1
+    for stem, n in counts.items():
+        print(f"{stem}: {n}")
+    if counts["listings"] != facts:
+        print(f"error: listings.csv has {counts['listings']} rows but fact_listing has {facts}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
