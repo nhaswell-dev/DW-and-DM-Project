@@ -1,0 +1,16 @@
+model,split,tn,fp,fn,tp
+majority,random,12090,0,1131,0
+price_only_lr,random,8633,3457,633,498
+logistic_regression,random,10833,1257,573,558
+random_forest,random,11253,837,580,551
+random_forest_no_price,random,10804,1286,526,605
+majority,dealer,11955,0,1062,0
+price_only_lr,dealer,8359,3596,574,488
+logistic_regression,dealer,10812,1143,598,464
+random_forest,dealer,11058,897,556,506
+random_forest_no_price,dealer,10716,1239,533,529
+majority,date,12663,0,1337,0
+price_only_lr,date,9605,3058,794,543
+logistic_regression,date,11670,993,691,646
+random_forest,date,11915,748,653,684
+random_forest_no_price,date,11597,1066,584,753
