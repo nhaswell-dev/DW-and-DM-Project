@@ -59,8 +59,9 @@ tab at the bottom (e.g. **Sheet 1**), choose `slow_dealers` at the top of the **
 left, then right-click the field in that list. The **Default Properties** steps in 1.4 and 1.5 work
 the same way.
 - **Seller Id:** change it to **String**.
-- **Aged Rank:** **Convert to Dimension**, then **Convert to Discrete**. It turns blue, so it acts as
-  a label and not a sum.
+- **Aged Rank:** **Convert to Dimension**. It moves up into the dimensions group (with Seller Id and
+  Seller State) and becomes discrete, so it acts as a label and not a sum. If you right-click it
+  again and the menu only offers **Convert to Continuous**, it is already discrete: leave it.
 
 **1.3 Create the calculated fields in `listings`.** Use **Analysis → Create Calculated Field**:
 
