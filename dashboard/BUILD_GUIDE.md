@@ -75,7 +75,12 @@ To format a calculated field, right-click it in the Data pane, choose **Default 
 Format…**, then pick Percentage or Number.
 
 **1.4 Sort the bands by their order fields, not alphabetically.** Right-click **Age Band** →
-**Default Properties → Sort → Sort by Field → Age Band Order → Minimum, Ascending**. Do the same for:
+**Default Properties → Sort**. In the dialog:
+1. Open the **Sort By** dropdown, which starts out as "Data source order", and choose **Field**.
+2. Set **Ascending**, Field Name **Age Band Order**, Aggregation **Minimum**.
+3. Close the dialog.
+
+If **Field** isn't offered, choose **Manual** and drag the bands into order. Do the same for:
 - **Mileage Band** with **Mileage Band Order**
 - **Price Diff Band** with **Price Band Order**
 
