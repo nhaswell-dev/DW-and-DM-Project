@@ -54,7 +54,10 @@ above a column to change it:
 - **Deal Rating Key:** "NA" is a real rating (no price estimate), not a missing value. If Tableau
   shows it as **Null**, that is the same group (3.5% aged). Keep it.
 
-In `slow_dealers`, right-click in the Data pane:
+In `slow_dealers`: this part happens on a **worksheet**, not on the Data Source page. Click a sheet
+tab at the bottom (e.g. **Sheet 1**), choose `slow_dealers` at the top of the **Data** pane on the
+left, then right-click the field in that list. The **Default Properties** steps in 1.4 and 1.5 work
+the same way.
 - **Seller Id:** change it to **String**.
 - **Aged Rank:** **Convert to Dimension**, then **Convert to Discrete**. It turns blue, so it acts as
   a label and not a sum.
