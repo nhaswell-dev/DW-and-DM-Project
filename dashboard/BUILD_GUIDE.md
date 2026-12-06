@@ -226,12 +226,12 @@ each block, click the data source named in its heading.
 2. Set the Marks dropdown to **Square**.
 3. Drag **Share Aged** onto **Color**, then apply M1 to its pill (→ AVG). Drag **Share Aged** onto
    **Label** and apply M1 again.
-4. To change the colours, click **Color** on the Marks card → **Edit Colors…** → pick **Orange** →
+4. To change the colors, click **Color** on the Marks card → **Edit Colors…** → pick **Orange** →
    OK.
 5. Remove the **Null** column (M4).
 6. Hide tiny cells: filter **N Listings** with M2 → All values → **At least 50**. This removes a
    single-listing cell (GREAT_PRICE × above_market_2k+ at 100%) that would otherwise stretch the
-   colour scale, and a 30-listing cell.
+   color scale, and a 30-listing cell.
 7. This sheet is not affected by the page filters; that's expected.
 8. ✅ The darkest cells are GREAT_PRICE × below_market at **16.3%** and **17.0%**.
 
