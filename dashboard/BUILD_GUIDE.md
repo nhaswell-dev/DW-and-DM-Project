@@ -224,7 +224,11 @@ each block, click the data source named in its heading.
 4. To change the colours, click **Color** on the Marks card → **Edit Colors…** → pick **Orange** →
    OK.
 5. Remove the **Null** column (M4).
-6. This sheet is not affected by the page filters; that's expected.
+6. Hide tiny cells: filter **N Listings** with M2 → All values → **At least 50**. This removes a
+   single-listing cell (GREAT_PRICE × above_market_2k+ at 100%) that would otherwise stretch the
+   colour scale, and a 30-listing cell.
+7. This sheet is not affected by the page filters; that's expected.
+8. ✅ The darkest cells are GREAT_PRICE × below_market at **16.3%** and **17.0%**.
 
 ### Page 3 sheets: data source `listings`
 
