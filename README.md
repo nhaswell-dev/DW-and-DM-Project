@@ -5,9 +5,11 @@ Nicholas Haswell.
 
 The project loads 71 daily CarGurus listing files (66,103 listings first seen from 2026-08-11 to
 2026-10-20) into a MySQL star schema, using a reproducible, reconciled Python ETL. It exposes
-OLAP views (roll-up, drill-down, slice, dice and dealer concentration) and prepares the data for
-classifiers that predict whether a listing stays on the market more than 30 days
-(`high_inventory_age`, 8.6% of listings).
+OLAP views (roll-up, drill-down, slice, dice and dealer concentration), trains classifiers that
+predict whether a listing stays on the market more than 30 days (`high_inventory_age`, 8.6% of
+listings; best model a random forest with PR-AUC 0.42 against a 0.09 baseline), presents the results
+in a five-page Tableau dashboard, and tests a small open language model on text-to-SQL questions
+about the warehouse.
 
 ## Prerequisites
 
@@ -122,8 +124,27 @@ This writes `dashboard/extracts/`:
 - Model results: metrics, a long-format confusion matrix and the top drivers.
 - `extracts_manifest.csv`: row counts and the export time.
 
-The command exits non-zero if `listings.csv` disagrees with the warehouse. To build the five-page
-Tableau Public workbook from these files, follow `dashboard/BUILD_GUIDE.md`.
+The command exits non-zero if `listings.csv` disagrees with the warehouse. The finished workbook is
+`dashboard/cargurus_inventory_aging.twbx` (open it in Tableau Public), with page screenshots in
+`dashboard/screenshots/`. To rebuild it from the extracts, follow `dashboard/BUILD_GUIDE.md`.
+
+## Text-to-SQL (optional LLM component)
+
+`llm/` tests whether Qwen2.5-Coder-1.5B-Instruct can answer 25 plain-English questions about the
+warehouse by writing SQL, scored by execution accuracy against hand-checked gold queries. It runs on
+the course's NRP GPU server from a SQLite copy of the warehouse:
+
+```bash
+.venv/bin/python -m etl.export_sqlite --out data/cargurus_dw.sqlite
+```
+
+```bash
+.venv/bin/python -m llm.validate_gold
+```
+
+The second command checks that every gold query returns the same result in MySQL and SQLite.
+`llm/NRP_RUN_STEPS.md` walks through the GPU run. The 2026-12-06 run scored 52% zero-shot and 64%
+few-shot; predictions and per-difficulty scores are in `llm/results/`.
 
 ## Folder map
 
@@ -145,16 +166,16 @@ DW-and-DM-Project/
 │   ├── loader.py           # transactional single-file loader
 │   ├── batch.py            # manifest-driven, idempotent batch load
 │   ├── reconcile.py        # rebuild + post-load verification report
-│   └── export_extracts.py  # warehouse + results -> dashboard/extracts/*.csv
+│   ├── export_extracts.py  # warehouse + results -> dashboard/extracts/*.csv
+│   └── export_sqlite.py    # warehouse -> data/cargurus_dw.sqlite for the NRP run
 ├── mining/                 # dataset, splits, metrics, models, EDA stats, results tables
 ├── notebooks/              # 01_eda.ipynb, 02_models.ipynb (committed with outputs)
 ├── results/                # model metrics, drivers, cross-check, figures
 ├── dashboard/              # extracts/, BUILD_GUIDE.md, Tableau workbook, screenshots
+├── llm/                    # text-to-SQL questions, NRP runner, evaluation, results/
 ├── tests/                  # pytest for every module above
-└── docs/                   # design spec, plans, reconciliation report, findings
+└── docs/                   # design spec, plans, reconciliation report, findings, video script
 ```
-
-A later plan adds `llm/` (text-to-SQL evaluation on NRP).
 
 ## Data source and attribution
 

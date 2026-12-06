@@ -229,6 +229,7 @@ All aggregates report `n_listings`, `n_dealers` (distinct) and `top_dealer_share
 
 **Course rules.**
 - Every NRP run is wrapped in the course's `record_run(...)`. Its signature is confirmed on NRP during planning.
+  - *Update 2026-12-06:* the course's `common.py` on NRP has no `record_run`, so the run is recorded in `llm/results/run_info.json` instead. The run was assigned an NVIDIA TITAN Xp (12 GB), not a V100; fp16 works on it.
 - The course's `common.py` metric is not modified. Our metric lives in `llm/text2sql_eval.py`.
 
 ## 11. Testing and verification
