@@ -1,0 +1,11 @@
+condition,difficulty,n,execution_accuracy,valid_sql_rate
+zero_shot,overall,25,0.5200,0.6800
+zero_shot,single_table,8,1.0000,1.0000
+zero_shot,aggregation,4,0.5000,1.0000
+zero_shot,one_join,8,0.3750,0.5000
+zero_shot,multi_join,5,0.0000,0.2000
+few_shot,overall,25,0.6400,0.8800
+few_shot,single_table,8,1.0000,1.0000
+few_shot,aggregation,4,0.0000,0.2500
+few_shot,one_join,8,0.5000,1.0000
+few_shot,multi_join,5,0.8000,1.0000

@@ -207,3 +207,20 @@ def test_record_run_off_and_evaluation_errors_propagate():
 
     with pytest.raises(RuntimeError, match="CUDA"):
         call_record_run(record_run, broken, {}, "auto")
+
+
+# ---- NRP environment workaround ----------------------------------------------------------------------------
+
+def test_hide_unused_torch_extras_marks_audio_and_vision_missing():
+    from llm.run_nrp import hide_unused_torch_extras
+    modules = {}
+    assert hide_unused_torch_extras(modules) == ["torchaudio", "torchvision"]
+    assert modules == {"torchaudio": None, "torchvision": None}
+
+
+def test_hide_unused_torch_extras_leaves_already_imported_modules():
+    from llm.run_nrp import hide_unused_torch_extras
+    real = object()
+    modules = {"torchvision": real}
+    assert hide_unused_torch_extras(modules) == ["torchaudio"]
+    assert modules["torchvision"] is real

@@ -12,8 +12,12 @@ Put these files in one folder (for example ~/project/text2sql/) and run `python 
 Outputs go to ./results/: predictions.jsonl, summary.csv, run_info.json.
 
 Options: --limit 3 (smoke test), --conditions zero_shot, --model <id or path>, --no-record-run.
-Requires Python 3.11+, torch with CUDA, transformers. Tested logic locally with a fake model; not run on a GPU
-by the author of this file.
+Requires Python 3.11+, torch with CUDA, transformers. Logic tested locally with a fake model; the full run
+was done on the NRP server (NVIDIA TITAN Xp, 12 GB) on 2026-12-06.
+
+NOTE (2026-12-06): the course's ~/project/common.py turned out to have no record_run (it holds load_splits,
+build_messages, score and report), so the script runs unwrapped and records the run in run_info.json. The
+record_run handling below is kept in case a later copy of common.py adds it.
 
 =====================================================================================================
 record_run ASSUMPTION  (edit RECORD_RUN_MODE or call_record_run() below if it does not fit)
@@ -101,8 +105,26 @@ def build_messages(question: str, schema: str, examples: list[dict] | None = Non
 
 # ---- model -------------------------------------------------------------------------------------------------
 
+def hide_unused_torch_extras(modules: dict | None = None) -> list[str]:
+    """Mark torchaudio and torchvision as missing unless they are already imported.
+
+    On the NRP server a user-installed torch 2.14 sits in front of the server's older torchaudio and
+    torchvision builds, and transformers crashes importing them (undefined symbol in libtorchaudio.so).
+    No 2.14 torchaudio exists, and a text-only model needs neither package. A None entry in sys.modules
+    makes importlib.util.find_spec() report the package as absent, so transformers skips it.
+    """
+    modules = sys.modules if modules is None else modules
+    hidden = []
+    for name in ("torchaudio", "torchvision"):
+        if name not in modules:
+            modules[name] = None
+            hidden.append(name)
+    return hidden
+
+
 def load_generator(model_id: str, max_new_tokens: int):
     """Load the model in fp16 on CUDA; return generate(messages) -> reply text (greedy decoding)."""
+    hide_unused_torch_extras()
     import torch
     from transformers import AutoModelForCausalLM, AutoTokenizer, GenerationConfig
 
@@ -207,8 +229,8 @@ def import_record_run():
         from common import record_run  # type: ignore
         return record_run
     except Exception as exc:  # noqa: BLE001
-        print(f"WARNING: could not import record_run from common.py ({type(exc).__name__}: {exc}). "
-              "Running WITHOUT record_run; the course requires it, so fix the import if you can.")
+        print(f"note: no record_run in common.py ({type(exc).__name__}: {exc}). Running without it; "
+              "the run is recorded in results/run_info.json.")
         return None
 
 

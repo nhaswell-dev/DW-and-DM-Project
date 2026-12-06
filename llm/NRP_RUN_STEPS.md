@@ -54,41 +54,22 @@ under 20. You need the 6 files listed in step 1 and a browser.
     `ls` should list the 6 files. `nvidia-smi` should show one **Tesla V100** with almost all of
     its 32 GB free.
 
-## Check how `record_run` is called (required by the course)
+## About `record_run`
 
-The course requires every NRP run to be wrapped in `record_run(...)` from `~/project/common.py`.
-Its exact signature wasn't known when `run_nrp.py` was written, so the script guesses from the
-parameter names. Check the guess before the real run.
-
-12. Run:
-
-    ```bash
-    grep -n "def record_run" -A 25 ~/project/common.py
-    ```
-
-13. Read what it prints and pick the matching mode:
-    - It's used as `with record_run(...):`, or it's decorated with `@contextmanager` and uses
-      `yield`: mode `"context"`.
-    - It takes a function argument (`fn`, `func`, `target`, ...) and calls it: mode `"function"`.
-    - It takes results or metrics and only logs them: mode `"after"`.
-    - With mode `"auto"` (the default), the script picks one of these from the parameter names.
-14. If you need a different mode, open `run_nrp.py` (double-click it in the file browser), find
-    the line `RECORD_RUN_MODE = "auto"`, change it, and save with **Cmd+S**. If a required
-    parameter has a name the script can't fill, edit `call_record_run()` in the same file. The
-    comment block at the top of the file explains each mode.
-15. If `common.py` isn't in `~/project`, the script prints
-    `WARNING: could not import record_run` and runs without it. Copy `common.py` into
-    `~/project` (or into `~/project/text2sql`) and run again.
+The design spec assumed the course wraps every run in `record_run(...)` from `~/project/common.py`.
+On 2026-12-06 that file turned out to define no `record_run` (it has `load_splits`,
+`build_messages`, `score` and `report`). The script prints a one-line note and runs without it; the run
+is recorded in `results/run_info.json`. Nothing to do here.
 
 ## Run
 
-16. Optional smoke test with 2 questions, to check that the model loads (about 1 minute):
+12. Optional smoke test with 2 questions, to check that the model loads (about 1 minute):
 
     ```bash
     python run_nrp.py --limit 2 --conditions zero_shot --out results_smoke
     ```
 
-17. The full run:
+13. The full run:
 
     ```bash
     python run_nrp.py 2>&1 | tee run.log
@@ -100,8 +81,7 @@ parameter names. Check the guess before the real run.
 
 ### What success looks like
 
-- First you see `25 questions x 2 conditions`, the `record_run signature: ...` line, and
-  `record_run mode: ...`.
+- First you see `25 questions x 2 conditions` and a note that `common.py` has no `record_run`.
 - Then 50 progress lines such as `[ 17/50] zero_shot q17 MATCH  2.3s`. `wrong` and `ERROR` lines
   are normal. They are model mistakes, which the evaluation measures.
 - At the end you see `done in ...s`, then one accuracy line per condition, for example
@@ -113,15 +93,15 @@ parameter names. Check the guess before the real run.
 
 ## Download the results
 
-18. In the file browser, open `project/text2sql/results/`. Right-click each file
+14. In the file browser, open `project/text2sql/results/`. Right-click each file
     (`predictions.jsonl`, `summary.csv`, `run_info.json`) and choose **Download**. Also download
     `project/text2sql/run.log`.
     - To download a single file instead, first run
       `cd ~/project/text2sql && python -m zipfile -c results.zip results run.log`, then
       right-click `results.zip` and choose **Download**.
-19. On the Mac, move the files into `~/Documents/GitHub/DW-and-DM-Project/llm/results/` (create
+15. On the Mac, move the files into `~/Documents/GitHub/DW-and-DM-Project/llm/results/` (create
     that folder if it doesn't exist). If you downloaded the zip, unzip it there.
-20. Stop the GPU server so it's free for others: **File → Hub Control Panel → Stop My Server**.
+16. Stop the GPU server so it's free for others: **File → Hub Control Panel → Stop My Server**.
 
 ## If something goes wrong
 
@@ -141,5 +121,14 @@ parameter names. Check the guess before the real run.
   `cd ~/project/text2sql`, or pass `--db /path/to/cargurus_dw.sqlite`.
 - **A `bf16` error:** the script uses fp16 only, which the V100 supports, so this shouldn't
   happen. Check that you're running this `run_nrp.py` and not a course script.
-- **A `record_run` warning:** the evaluation still runs and writes its results. Fix the mode as
-  described in steps 12 to 14, then run again so the run is recorded.
+- **`OSError: Could not load this library: .../torchaudio/lib/libtorchaudio.so`** (undefined symbol):
+  a user-installed torch in `~/.local` doesn't match the server's torchaudio and torchvision. This
+  happened on 2026-12-06 (torch 2.14, for which no torchaudio exists). The current `run_nrp.py` hides
+  both packages before loading the model, so it shouldn't recur. With an older copy of the script, run
+  it like this instead:
+
+  ```bash
+  python -c "import sys, runpy; sys.modules['torchaudio']=None; sys.modules['torchvision']=None; sys.argv=['run_nrp.py']; runpy.run_path('run_nrp.py', run_name='__main__')" 2>&1 | tee run.log
+  ```
+- **A GPU other than the V100:** fine. The 2026-12-06 run got a TITAN Xp (12 GB); the model needs about
+  4 GB.

@@ -86,11 +86,11 @@ A shot-by-shot plan for the recorded demo. Talk through each shot in your own wo
 - Page 4, Dealers: the slowest dealer is at 66.7%, and no segment is dominated by one dealer (max 9.5%).
 - Page 5, Models: the PR-AUC bars and the confusion matrix on unseen dealers.
 
-## 7. Text-to-SQL, if the NRP run worked: 7:30–8:00 (slide 13)
+## 7. Text-to-SQL: 7:30–8:00 (slide 13)
 
-- Fill in the two accuracies on the slide first.
-- Show `results/summary.csv`, or one line of `predictions.jsonl` that the model got right and one it got wrong.
-- If the run didn't happen: hide slide 13 and skip this section.
+- "A 1.5-billion-parameter coding model, run on the course GPU server, answered 25 questions about the warehouse. With the schema alone, 52% of its queries returned the right answer. With three worked examples added, 64% did."
+- Open `llm/results/summary.csv`: "The examples are all joins. Multi-join questions went from 0% to 80%, but simple aggregations fell from 50% to 0%, because the model started joining tables it didn't need."
+- If there's time, show one line from `llm/results/predictions.jsonl`: search for `"q20", "condition": "few_shot"`. The model copied the worked example's `census_region = 'Northeast'` filter into a question that never mentioned a region.
 
 ## 8. Limitations and conclusion: 8:00–8:45 (slides 14–15)
 

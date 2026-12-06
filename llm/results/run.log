@@ -1,0 +1,59 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+25 questions x 2 conditions, db=/home/jovyan/project/text2sql/cargurus_dw.sqlite, out=/home/jovyan/project/text2sql/results
+WARNING: could not import record_run from common.py (ImportError: cannot import name 'record_run' from 'common' (/home/jovyan/project/common.py)). Running WITHOUT record_run; the course requires it, so fix the import if you can.
+Loading weights:   0%|          | 0/338 [00:00<?, ?it/s]Loading weights:  26%|██▌       | 87/338 [00:00<00:00, 858.76it/s]Loading weights:  51%|█████     | 173/338 [00:00<00:00, 573.93it/s]Loading weights:  72%|███████▏  | 245/338 [00:00<00:00, 607.57it/s]Loading weights:  94%|█████████▍| 317/338 [00:00<00:00, 623.93it/s]Loading weights: 100%|██████████| 338/338 [00:00<00:00, 634.96it/s]
+[transformers] The following generation flags are not valid and may be ignored: ['temperature', 'top_p', 'top_k']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+[  1/50] zero_shot q01 MATCH  15.1s
+[  2/50] zero_shot q02 MATCH  1.43s
+[  3/50] zero_shot q03 MATCH  2.27s
+[  4/50] zero_shot q04 MATCH  1.18s
+[  5/50] zero_shot q05 MATCH  1.49s
+[  6/50] zero_shot q06 MATCH  1.49s
+[  7/50] zero_shot q07 MATCH  1.36s
+[  8/50] zero_shot q08 MATCH  1.18s
+[  9/50] zero_shot q09 MATCH  1.69s
+[ 10/50] zero_shot q10 wrong  4.1s
+[ 11/50] zero_shot q11 wrong  3.75s
+[ 12/50] zero_shot q12 MATCH  2.71s
+[ 13/50] zero_shot q13 ERROR  1.91s
+[ 14/50] zero_shot q14 ERROR  1.55s
+[ 15/50] zero_shot q15 ERROR  4.52s
+[ 16/50] zero_shot q16 MATCH  3.59s
+[ 17/50] zero_shot q17 ERROR  2.72s
+[ 18/50] zero_shot q18 MATCH  4.14s
+[ 19/50] zero_shot q19 wrong  4.89s
+[ 20/50] zero_shot q20 MATCH  6.24s
+[ 21/50] zero_shot q21 ERROR  4.1s
+[ 22/50] zero_shot q22 wrong  3.49s
+[ 23/50] zero_shot q23 ERROR  7.8s
+[ 24/50] zero_shot q24 ERROR  3.63s
+[ 25/50] zero_shot q25 ERROR  3.14s
+[ 26/50] few_shot  q01 MATCH  1.36s
+[ 27/50] few_shot  q02 MATCH  1.85s
+[ 28/50] few_shot  q03 MATCH  3.07s
+[ 29/50] few_shot  q04 MATCH  1.58s
+[ 30/50] few_shot  q05 MATCH  1.96s
+[ 31/50] few_shot  q06 MATCH  3.09s
+[ 32/50] few_shot  q07 MATCH  1.81s
+[ 33/50] few_shot  q08 MATCH  1.57s
+[ 34/50] few_shot  q09 ERROR  3.28s
+[ 35/50] few_shot  q10 ERROR  3.74s
+[ 36/50] few_shot  q11 wrong  4.09s
+[ 37/50] few_shot  q12 ERROR  4.99s
+[ 38/50] few_shot  q13 MATCH  3.68s
+[ 39/50] few_shot  q14 MATCH  2.89s
+[ 40/50] few_shot  q15 wrong  4.63s
+[ 41/50] few_shot  q16 MATCH  3.62s
+[ 42/50] few_shot  q17 wrong  5.04s
+[ 43/50] few_shot  q18 MATCH  3.59s
+[ 44/50] few_shot  q19 wrong  4.7s
+[ 45/50] few_shot  q20 wrong  6.09s
+[ 46/50] few_shot  q21 MATCH  5.42s
+[ 47/50] few_shot  q22 wrong  5.19s
+[ 48/50] few_shot  q23 MATCH  5.13s
+[ 49/50] few_shot  q24 MATCH  5.26s
+[ 50/50] few_shot  q25 MATCH  4.24s
+done in 182s
+zero_shot: execution accuracy 52.0%, valid SQL 68.0% (n=25)
+few_shot: execution accuracy 64.0%, valid SQL 88.0% (n=25)
+results in /home/jovyan/project/text2sql/results: predictions.jsonl, summary.csv, run_info.json
