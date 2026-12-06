@@ -80,6 +80,11 @@ Never pick Sum here: that filters totals, not rows.
 **M4. Remove a "Null" bar or column.** Right-click the word **Null** on the chart's axis or header,
 then choose **Exclude**. It moves onto the Filters shelf as an exclusion; that's fine.
 
+**Exception:** if the Null belongs to **Census Region**, **Body Style** or **Vehicle Condition** (the
+three shared page filters), choose **Hide**, not Exclude. Exclude would change the shared filter and
+silently drop those listings from every `listings` sheet; KPI Listings would then show 65,954
+instead of 66,103.
+
 **M5. Show values on the chart.** Drag the same measure from the Data pane onto **Label** on the
 Marks card.
 
@@ -243,7 +248,7 @@ each block, click the data source named in its heading.
 
 **B12. Aged by region**
 1. Drag **Census Region** onto **Rows** and **Aged share** onto **Columns** and **Label**. Sort
-   descending (M6). Remove the Null bar (M4).
+   descending (M6). Remove the Null bar with **Hide**, not Exclude (see the M4 exception).
 2. ✅ Midwest is at the top with **9.1%**, and West at the bottom with **7.4%**.
 
 **B13. Body × mileage × region**
