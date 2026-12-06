@@ -174,10 +174,16 @@ each block, click the data source named in its heading.
 3. Drag **Listings** onto **Rows**. Set the Marks dropdown to **Bar**.
 4. Drag **Days On Market** (the green measure, not the bin) onto **Filters**, using move **M2**: All
    values → **At most** → **120** → OK.
-5. Add the threshold line: right-click the **bottom axis** → **Add Reference Line…**
-   1. Under **Line**, set **Value** to **Constant** and type **30**.
-   2. Set **Label** to **Custom** and type `30-day threshold`.
-   3. Click **OK**.
+5. Add the threshold line. The bins axis's right-click menu has no reference-line option, so use
+   the **Analytics** pane:
+   1. Click the **Analytics** tab, next to **Data** at the top left.
+   2. Under **Summarize**, drag **Constant Line** onto the chart and drop it on the **Days On Market
+      (bin)** choice in the box that pops up.
+   3. Type **30** and press Return.
+   4. Right-click the line → **Edit…** → set Label to **Custom** and type `30-day threshold` → OK.
+   5. Click **Data** to return to your fields.
+
+   If only "Listings" is offered, skip the line and end the title with "— aged = over 30 days".
 6. Double-click the sheet title above the chart and type:
    `Days on market at first sighting (listings over 120 days not shown)`.
 
